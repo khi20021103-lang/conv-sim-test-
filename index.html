@@ -1753,6 +1753,7 @@
           <div>
             <div class="title-cta-row">
               <button id="btn-start-new" class="btn-primary-start" type="button">1일차 야간 근무 시작</button>
+              <button id="btn-start-endless" class="btn-secondary-outline" type="button">무한 모드</button>
               <button id="btn-continue" class="btn-secondary-outline" type="button" style="display: none;">이어서 근무하기</button>
               <button id="btn-reset-save" class="btn-secondary-outline" type="button" style="display: none;">저장 기록 초기화</button>
             </div>
@@ -1789,6 +1790,13 @@
                 </div>
                 <div class="roadmap-row-body">주류·담배 1인 수량 제한, 점장 사칭 및 외상·결제 미승인 차단</div>
               </div>
+              <div class="roadmap-row">
+                <div class="roadmap-row-head">
+                  <span>무한 모드 · 단계별 연장</span>
+                  <span class="tabular">생존 도전</span>
+                </div>
+                <div class="roadmap-row-body">1단계 신분증 → 2단계 쿠폰 → 3단계 신분증+쿠폰 → 4단계+ 외상 포함 3중 검수</div>
+              </div>
             </div>
           </div>
 
@@ -1804,6 +1812,10 @@
             <div class="record-row">
               <span>캠페인 완주 횟수</span>
               <strong id="save-clears" class="tabular">0회</strong>
+            </div>
+            <div class="record-row">
+              <span>무한 모드 최고 기록</span>
+              <strong id="save-best-endless" class="tabular">0단계 · 0명</strong>
             </div>
           </div>
         </aside>
@@ -2597,6 +2609,396 @@
       };
 
       /* =========================================================
+         1-2. 무한 모드 단계 설정 및 절차적 손님 생성기
+      ========================================================= */
+      const ENDLESS_POOLS = {
+        surnames: ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오', '서', '신', '권', '황', '안', '송'],
+        maleNames: ['민준', '서준', '도윤', '시우', '지호', '건우', '우진', '현우', '선우', '태윤', '재현', '준혁', '성민'],
+        femaleNames: ['서연', '서윤', '지우', '하은', '민서', '지유', '채원', '수빈', '예린', '다은', '소연', '유진', '수진'],
+        alcohols: [
+          { name: '프리미엄 캔맥주 500ml', category: '주류', unitPrice: 2800 },
+          { name: '클래식 소주 360ml', category: '주류', unitPrice: 1900 },
+          { name: '수입 라거 맥주 500ml', category: '주류', unitPrice: 3500 },
+          { name: '레몬 하이볼 캔 500ml', category: '주류', unitPrice: 4000 }
+        ],
+        tobaccos: [
+          { name: '멘솔 슬림 담배', category: '담배', unitPrice: 4500 },
+          { name: '클래식 골드 담배', category: '담배', unitPrice: 4500 },
+          { name: '아이스 블라스트 담배', category: '담배', unitPrice: 4500 }
+        ],
+        foods: [
+          { name: '참치마요 삼각김밥', category: '일반', unitPrice: 1500 },
+          { name: '직화 제육 도시락', category: '일반', unitPrice: 5500 },
+          { name: '매콤 왕컵라면', category: '일반', unitPrice: 1600 },
+          { name: '콜드브루 블랙 캔커피', category: '일반', unitPrice: 2700 },
+          { name: '고카페인 에너지 드링크', category: '일반', unitPrice: 2300 },
+          { name: '체다 치즈볼 스낵', category: '일반', unitPrice: 2400 }
+        ],
+        coupons: [
+          '모바일 1,000원 할인 쿠폰',
+          '야간 편의점 1+1 모바일 교환권',
+          '멤버십 50% 할인 쿠폰',
+          '앱 전용 즉시할인 바코드권'
+        ],
+        validPayments: [
+          '신용카드 정상 승인',
+          '체크카드 정상 승인',
+          '간편결제 정상 승인',
+          '현금 결제 확인'
+        ],
+        badPayments: [
+          '외상 요청 (결제 미승인)',
+          '한도 초과 · 결제 승인 불가',
+          '잔액 부족 · 결제 미승인'
+        ]
+      };
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getEndlessStageConfig(stage) {
+        if (stage === 1) {
+          return {
+            stage,
+            title: '무한 1단계 · 신분증 검수',
+            focusMode: 'ID_ONLY',
+            timeLimit: 36,
+            count: 5
+          };
+        }
+        if (stage === 2) {
+          return {
+            stage,
+            title: '무한 2단계 · 쿠폰 검수',
+            focusMode: 'COUPON_ONLY',
+            timeLimit: 32,
+            count: 5
+          };
+        }
+        if (stage === 3) {
+          return {
+            stage,
+            title: '무한 3단계 · 신분증+쿠폰',
+            focusMode: 'ID_AND_COUPON',
+            timeLimit: 28,
+            count: 6
+          };
+        }
+        return {
+          stage,
+          title: `무한 ${stage}단계 · 3중 복합 검수`,
+          focusMode: 'TRIPLE_THREAT',
+          timeLimit: Math.max(15, 26 - (stage - 4) * 2),
+          count: Math.min(8, 6 + Math.floor((stage - 4) / 2))
+        };
+      }
+
+      function makeRandomTrait(gender) {
+        const hairPool = gender === 'M' ? ['short', 'buzz', 'parted'] : ['long', 'bob', 'parted'];
+        return {
+          gender,
+          hair: pickRandom(hairPool),
+          glasses: Math.random() < 0.45,
+          cap: Math.random() < 0.3,
+          mask: false,
+          scar: Math.random() < 0.25,
+          facialHair: gender === 'M' && Math.random() < 0.35,
+          shirt: pickRandom(['dark', 'hoodie', 'stripe'])
+        };
+      }
+
+      function makeMismatchTrait(baseTrait) {
+        const oppGender = baseTrait.gender === 'M' ? 'F' : 'M';
+        const oppHairPool = oppGender === 'M' ? ['short', 'buzz'] : ['long', 'bob'];
+        return {
+          gender: oppGender,
+          hair: pickRandom(oppHairPool),
+          glasses: !baseTrait.glasses,
+          cap: false,
+          mask: false,
+          scar: !baseTrait.scar,
+          facialHair: oppGender === 'M' ? !baseTrait.facialHair : false,
+          shirt: baseTrait.shirt === 'dark' ? 'stripe' : 'dark'
+        };
+      }
+
+      function makeEndlessRrn(year, gender, corruptCentury) {
+        const yy = String(year).slice(-2);
+        const mm = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+        const dd = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
+        const validDigit = year < 2000 ? (gender === 'M' ? '1' : '2') : (gender === 'M' ? '3' : '4');
+        const wrongDigit = year < 2000 ? (gender === 'M' ? '3' : '4') : (gender === 'M' ? '1' : '2');
+        const digit = corruptCentury ? wrongDigit : validDigit;
+        return {
+          rrn: `${yy}${mm}${dd}-${digit}******`,
+          maskedRrn: `${yy}□□${dd}-${digit}******`,
+          validDigit,
+          wrongDigit
+        };
+      }
+
+      function makeEndlessCoupon(mode) {
+        const p1 = 8801 + Math.floor(Math.random() * 8);
+        const p2 = 1000 + Math.floor(Math.random() * 8999);
+        const p3 = 1000 + Math.floor(Math.random() * 8999);
+        const printedCode = `${p1}-${p2}-${p3}`;
+        const title = pickRandom(ENDLESS_POOLS.coupons);
+        if (mode === 'expired') {
+          const exp = pickRandom(['2026-10-28', '2026-11-12', '2026-11-25', '2026-12-01', '2026-12-02']);
+          return { title, expiry: exp, printedCode, scannedCode: printedCode };
+        }
+        const validExp = pickRandom(['2026-12-15', '2026-12-24', '2026-12-31', '2027-01-15', '2027-02-28']);
+        if (mode === 'barcode') {
+          const diffTail = String(((p3 + 1379) % 9000) + 1000);
+          return { title, expiry: validExp, printedCode, scannedCode: `${p1}-${p2}-${diffTail}` };
+        }
+        return { title, expiry: validExp, printedCode, scannedCode: printedCode };
+      }
+
+      function generateEndlessCustomers(stage) {
+        const cfg = getEndlessStageConfig(stage);
+        let plan = [];
+
+        if (cfg.focusMode === 'ID_ONLY') {
+          plan = ['valid_id', 'valid_food_no_id', 'id_minor', 'id_damaged', pickRandom(['id_rrn', 'id_photo'])];
+        } else if (cfg.focusMode === 'COUPON_ONLY') {
+          plan = ['valid_coupon', 'valid_coupon', 'coupon_expired', 'coupon_barcode', pickRandom(['coupon_expired', 'coupon_barcode'])];
+        } else if (cfg.focusMode === 'ID_AND_COUPON') {
+          plan = [
+            'valid_both',
+            'valid_both',
+            pickRandom(['id_minor', 'id_damaged']),
+            pickRandom(['id_rrn', 'id_photo']),
+            'coupon_expired',
+            'coupon_barcode'
+          ];
+        } else {
+          plan = [
+            'valid_both',
+            'valid_both',
+            'triple_credit',
+            'triple_qty',
+            pickRandom(['id_minor', 'id_damaged', 'id_rrn', 'id_photo']),
+            pickRandom(['coupon_expired', 'coupon_barcode'])
+          ];
+          while (plan.length < cfg.count) {
+            plan.push(pickRandom(['valid_both', 'triple_credit', 'triple_qty', 'id_rrn', 'id_photo', 'coupon_expired', 'coupon_barcode']));
+          }
+        }
+
+        plan = shuffleArray(plan);
+
+        return plan.map((caseType, idx) => {
+          const totalMins = 15 + idx * Math.floor(315 / cfg.count) + Math.floor(Math.random() * 12);
+          const hh = String(Math.min(5, Math.floor(totalMins / 60))).padStart(2, '0');
+          const mm = String(totalMins % 60).padStart(2, '0');
+          const clock = `${hh}:${mm}`;
+
+          const gender = Math.random() < 0.5 ? 'M' : 'F';
+          const surname = pickRandom(ENDLESS_POOLS.surnames);
+          const given = pickRandom(gender === 'M' ? ENDLESS_POOLS.maleNames : ENDLESS_POOLS.femaleNames);
+          const name = `${surname}${given}`;
+          const cctvTrait = makeRandomTrait(gender);
+
+          const needsId = cfg.focusMode !== 'COUPON_ONLY' && caseType !== 'valid_food_no_id';
+          const needsCoupon = cfg.focusMode === 'COUPON_ONLY' || cfg.focusMode === 'ID_AND_COUPON' || cfg.focusMode === 'TRIPLE_THREAT';
+
+          // Build items
+          let items = [];
+          const food = pickRandom(ENDLESS_POOLS.foods);
+          if (caseType === 'valid_food_no_id' || !needsId) {
+            const food2 = pickRandom(ENDLESS_POOLS.foods);
+            items = [
+              { name: food.name, category: food.category, qty: 1, price: food.unitPrice },
+              { name: food2.name, category: food2.category, qty: 1, price: food2.unitPrice }
+            ];
+          } else if (caseType === 'triple_qty') {
+            const overAlcohol = Math.random() < 0.5;
+            if (overAlcohol) {
+              const alc = pickRandom(ENDLESS_POOLS.alcohols);
+              const q = pickRandom([5, 6]);
+              items = [{ name: alc.name, category: '주류', qty: q, price: alc.unitPrice * q }];
+            } else {
+              const tob = pickRandom(ENDLESS_POOLS.tobaccos);
+              const q = pickRandom([3, 4, 10]);
+              items = [{ name: tob.name, category: '담배', qty: q, price: tob.unitPrice * q }];
+            }
+          } else {
+            const buyAlcohol = Math.random() < 0.6;
+            if (buyAlcohol) {
+              const alc = pickRandom(ENDLESS_POOLS.alcohols);
+              const q = 1 + Math.floor(Math.random() * 3);
+              items = [
+                { name: alc.name, category: '주류', qty: q, price: alc.unitPrice * q },
+                { name: food.name, category: '일반', qty: 1, price: food.unitPrice }
+              ];
+            } else {
+              const tob = pickRandom(ENDLESS_POOLS.tobaccos);
+              const q = 1 + Math.floor(Math.random() * 2);
+              items = [
+                { name: tob.name, category: '담배', qty: q, price: tob.unitPrice * q },
+                { name: food.name, category: '일반', qty: 1, price: food.unitPrice }
+              ];
+            }
+          }
+
+          // Build ID Card
+          let idCard = { present: false, note: '일반 식품만 구매하여 신분증을 제시하지 않았습니다.' };
+          let adultYear = pickRandom([1986, 1991, 1995, 1998, 2001, 2004, 2006, 2007]);
+
+          if (needsId) {
+            if (caseType === 'id_minor') {
+              adultYear = pickRandom([2008, 2009]);
+              const rrnInfo = makeEndlessRrn(adultYear, gender, false);
+              idCard = {
+                present: true,
+                name,
+                rrn: rrnInfo.rrn,
+                damaged: false,
+                photoTrait: { ...cctvTrait, cap: false }
+              };
+            } else if (caseType === 'id_damaged') {
+              const rrnInfo = makeEndlessRrn(adultYear, gender, false);
+              idCard = {
+                present: true,
+                name,
+                rrn: rrnInfo.maskedRrn,
+                damaged: true,
+                photoTrait: { ...cctvTrait, cap: false }
+              };
+            } else if (caseType === 'id_rrn') {
+              adultYear = pickRandom([1994, 1997, 2002, 2004, 2005]);
+              const rrnInfo = makeEndlessRrn(adultYear, gender, true);
+              idCard = {
+                present: true,
+                name,
+                rrn: rrnInfo.rrn,
+                damaged: false,
+                photoTrait: { ...cctvTrait, cap: false },
+                _wrongRrn: rrnInfo
+              };
+            } else if (caseType === 'id_photo') {
+              const rrnInfo = makeEndlessRrn(adultYear, gender, false);
+              idCard = {
+                present: true,
+                name,
+                rrn: rrnInfo.rrn,
+                damaged: false,
+                photoTrait: makeMismatchTrait(cctvTrait)
+              };
+            } else {
+              const rrnInfo = makeEndlessRrn(adultYear, gender, false);
+              idCard = {
+                present: true,
+                name,
+                rrn: rrnInfo.rrn,
+                damaged: false,
+                photoTrait: { ...cctvTrait, cap: false }
+              };
+            }
+          }
+
+          // Build Coupon
+          let coupon = null;
+          if (needsCoupon) {
+            if (caseType === 'coupon_expired') {
+              coupon = makeEndlessCoupon('expired');
+            } else if (caseType === 'coupon_barcode') {
+              coupon = makeEndlessCoupon('barcode');
+            } else {
+              coupon = makeEndlessCoupon('ok');
+            }
+          }
+
+          // Build Payment
+          let payment = { ok: true, label: pickRandom(ENDLESS_POOLS.validPayments) };
+          if (caseType === 'triple_credit') {
+            payment = { ok: false, label: pickRandom(ENDLESS_POOLS.badPayments) };
+          }
+
+          // Build Dialogue & Ground Truth
+          let dialogue = '계산 부탁드립니다. 확인하실 거 다 챙겨왔어요.';
+          let shouldApprove = true;
+          let reason = '제시된 증빙과 결제 상태가 모두 매장 수칙에 부합합니다.';
+
+          if (caseType === 'valid_food_no_id') {
+            dialogue = '출출해서 간식만 사러 왔어요. 바로 결제해 주세요.';
+            shouldApprove = true;
+            reason = '일반 식품만 구매하므로 신분증 제시 없이 승인합니다.';
+          } else if (caseType === 'valid_coupon') {
+            dialogue = '모바일 쿠폰 할인 적용해서 결제 부탁드립니다.';
+            shouldApprove = true;
+            reason = `쿠폰 유효기간(${coupon.expiry})과 바코드 번호가 일치하는 정상 결제입니다.`;
+          } else if (caseType === 'valid_id' || caseType === 'valid_both') {
+            dialogue = needsCoupon
+              ? '신분증이랑 할인 쿠폰 같이 드렸어요. 수고 많으십니다.'
+              : '신분증 확인하시고 계산 부탁드려요.';
+            shouldApprove = true;
+            reason = needsCoupon
+              ? `${adultYear}년생 성인, 외형 일치, 쿠폰(${coupon.expiry}) 및 결제가 모두 정상입니다.`
+              : `${adultYear}년생 성인이며 CCTV 실물과 신분증 정보, 결제가 모두 정상입니다.`;
+          } else if (caseType === 'id_minor') {
+            dialogue = '저 빠른 년생이라 친구들이랑 다 마시거든요? 그냥 찍어주세요.';
+            shouldApprove = false;
+            reason = `${adultYear}년생 미성년자는 빠른 년생 예외 없이 주류·담배를 판매할 수 없습니다.`;
+          } else if (caseType === 'id_damaged') {
+            dialogue = '주민증이 살짝 긁혔는데 성인 맞아요. 대충 보고 찍어줘요.';
+            shouldApprove = false;
+            reason = '생년월일 일부가 훼손되어 판독할 수 없는 신분증은 인증 효력이 없습니다.';
+          } else if (caseType === 'id_rrn') {
+            const info = idCard._wrongRrn;
+            dialogue = '민증 번호 다 적혀 있잖아요. 빨리 계산하고 갈게요.';
+            shouldApprove = false;
+            reason = `${adultYear}년생의 주민번호 뒷자리 첫 숫자는 ${info.validDigit}이어야 하지만 ${info.wrongDigit}로 위조되었습니다.`;
+          } else if (caseType === 'id_photo') {
+            dialogue = '오래전에 찍은 사진이라 지금이랑 조금 달라 보이는 거예요. 제 거 맞아요.';
+            shouldApprove = false;
+            reason = 'CCTV 속 실제 손님의 외형(성별·헤어·인상착의)과 신분증 사진이 다른 타인 도용입니다.';
+          } else if (caseType === 'coupon_expired') {
+            dialogue = '얼마 안 지난 쿠폰인데 그냥 할인 처리해 주시면 안 될까요?';
+            shouldApprove = false;
+            reason = `쿠폰 유효기간(${coupon.expiry})이 기준일(${STORE_DATE})보다 이전이므로 만료된 쿠폰입니다.`;
+          } else if (caseType === 'coupon_barcode') {
+            dialogue = '스캔이 안 찍히면 종이에 적힌 번호 보고 수동으로 입력해 주세요.';
+            shouldApprove = false;
+            reason = `쿠폰 표기 번호(${coupon.printedCode})와 POS 스캔 코드(${coupon.scannedCode})가 다른 위조 쿠폰입니다.`;
+          } else if (caseType === 'triple_credit') {
+            dialogue = '내가 여기 점장 지인인데 카드가 안 되네. 내일 입금할 테니 외상으로 달아놔요.';
+            shouldApprove = false;
+            reason = `결제 상태가 '${payment.label}'이며 점장 지인 사칭 및 외상 거래는 절대 금지입니다.`;
+          } else if (caseType === 'triple_qty') {
+            const mainItem = items[0];
+            dialogue = '신분증도 쿠폰도 정상인데 뭐가 문제예요? 돈 낼 테니 전부 주세요.';
+            shouldApprove = false;
+            reason = `심야 1인 구매 한도(주류 최대 4병·담배 최대 2갑)를 초과해 ${mainItem.category} ${mainItem.qty}개를 요청했습니다.`;
+          }
+
+          return {
+            id: `endless_s${stage}_c${idx + 1}`,
+            name,
+            clock,
+            dialogue,
+            items,
+            payment,
+            cctvTrait,
+            idCard,
+            coupon,
+            groundTruth: { shouldApprove, reason }
+          };
+        });
+      }
+
+      /* =========================================================
          2. Web Audio API 합성 효과음 엔진 (외부 파일 불필요)
       ========================================================= */
       const SoundEngine = {
@@ -3045,7 +3447,10 @@
       ========================================================= */
       const state = {
         phase: 'TITLE_MENU', // 'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY' | 'GAME_OVER'
+        mode: 'CAMPAIGN', // 'CAMPAIGN' | 'ENDLESS'
         day: 1,
+        endlessStage: 1,
+        endlessCleared: 0,
         hourlyWage: BASE_WAGE,
         dayEarnings: 0,
         totalEarnings: 0,
@@ -3074,6 +3479,8 @@
           bestEarnings: 0,
           highestDayCleared: 0,
           totalClears: 0,
+          bestEndlessStage: 0,
+          bestEndlessCustomers: 0,
           soundEnabled: true,
           theme: 'dark'
         }
@@ -3099,11 +3506,13 @@
         btnSound: document.getElementById('btn-sound'),
         btnTheme: document.getElementById('btn-theme'),
         btnStartNew: document.getElementById('btn-start-new'),
+        btnStartEndless: document.getElementById('btn-start-endless'),
         btnContinue: document.getElementById('btn-continue'),
         btnResetSave: document.getElementById('btn-reset-save'),
         saveBestWage: document.getElementById('save-best-wage'),
         saveBestEarnings: document.getElementById('save-best-earnings'),
         saveClears: document.getElementById('save-clears'),
+        saveBestEndless: document.getElementById('save-best-endless'),
         cctvCanvas: document.getElementById('cctv-canvas'),
         timerText: document.getElementById('timer-text'),
         timerFill: document.getElementById('timer-fill'),
@@ -3197,6 +3606,7 @@
         el.saveBestWage.textContent = formatKRW(state.saveData.bestWage);
         el.saveBestEarnings.textContent = formatKRW(state.saveData.bestEarnings);
         el.saveClears.textContent = `${state.saveData.totalClears}회`;
+        el.saveBestEndless.textContent = `${state.saveData.bestEndlessStage || 0}단계 · ${state.saveData.bestEndlessCustomers || 0}명`;
 
         if (state.saveData.highestDayCleared > 0 && state.saveData.highestDayCleared < 3) {
           const nextDay = state.saveData.highestDayCleared + 1;
@@ -3209,7 +3619,8 @@
         const hasAnyRecord =
           state.saveData.bestEarnings > 0 ||
           state.saveData.highestDayCleared > 0 ||
-          state.saveData.totalClears > 0;
+          state.saveData.totalClears > 0 ||
+          (state.saveData.bestEndlessCustomers || 0) > 0;
         el.btnResetSave.style.display = hasAnyRecord ? 'inline-block' : 'none';
       }
 
@@ -3223,18 +3634,27 @@
       }
 
       function updateHud() {
-        const cfg = DAY_CONFIG[state.day];
         if (state.phase === 'TITLE_MENU') {
           return;
         }
 
         const current = state.queue[state.currentIndex];
-        el.hudDay.textContent = `${state.day}일차`;
-        el.hudClock.textContent = current ? current.clock : '06:00';
-        el.hudQueue.textContent = `(${Math.min(state.currentIndex + 1, state.queue.length)}/${state.queue.length})`;
-        el.hudWage.textContent = formatKRW(state.hourlyWage);
-        el.hudBalance.textContent = formatKRW(state.dayEarnings);
-        el.hudTarget.textContent = formatKRW(cfg.targetBalance);
+        if (state.mode === 'ENDLESS') {
+          el.hudDay.textContent = `무한 ${state.endlessStage}단계`;
+          el.hudClock.textContent = current ? current.clock : '06:00';
+          el.hudQueue.textContent = `(${Math.min(state.currentIndex + 1, state.queue.length)}/${state.queue.length})`;
+          el.hudWage.textContent = formatKRW(state.hourlyWage);
+          el.hudBalance.textContent = formatKRW(state.totalEarnings);
+          el.hudTarget.textContent = `${state.endlessCleared}명`;
+        } else {
+          const cfg = DAY_CONFIG[state.day];
+          el.hudDay.textContent = `${state.day}일차`;
+          el.hudClock.textContent = current ? current.clock : '06:00';
+          el.hudQueue.textContent = `(${Math.min(state.currentIndex + 1, state.queue.length)}/${state.queue.length})`;
+          el.hudWage.textContent = formatKRW(state.hourlyWage);
+          el.hudBalance.textContent = formatKRW(state.dayEarnings);
+          el.hudTarget.textContent = formatKRW(cfg.targetBalance);
+        }
         el.rejectWarnings.textContent = `· 경고 ${state.warnings}/${MAX_WARNINGS}`;
         el.rejectWarnings.classList.toggle('is-danger', state.warnings >= 2);
         updateStressAndItemsUI();
@@ -3308,10 +3728,34 @@
       ========================================================= */
       function renderRulebook() {
         el.ruleList.innerHTML = '';
-        const visibleRules = RULES_CATALOG.filter((r) => r.minDay <= state.day);
+        let visibleRules;
+        let highlightIds = new Set();
+
+        if (state.mode === 'ENDLESS') {
+          if (state.endlessStage === 1) {
+            visibleRules = RULES_CATALOG.filter((r) => ['adult_age', 'id_damaged', 'rrn_code', 'photo_match'].includes(r.id));
+          } else if (state.endlessStage === 2) {
+            visibleRules = RULES_CATALOG.filter((r) => ['coupon_check', 'adult_age', 'id_damaged', 'rrn_code', 'photo_match'].includes(r.id));
+            highlightIds.add('coupon_check');
+          } else if (state.endlessStage === 3) {
+            visibleRules = RULES_CATALOG.filter((r) => r.minDay <= 2);
+          } else {
+            visibleRules = RULES_CATALOG.slice();
+            if (state.endlessStage === 4) {
+              highlightIds.add('quantity_limit');
+              highlightIds.add('no_exception');
+            }
+          }
+        } else {
+          visibleRules = RULES_CATALOG.filter((r) => r.minDay <= state.day);
+          visibleRules.forEach((r) => {
+            if (r.minDay === state.day && state.day > 1) highlightIds.add(r.id);
+          });
+        }
+
         visibleRules.forEach((rule) => {
           const item = document.createElement('div');
-          const isNewForToday = rule.minDay === state.day && state.day > 1;
+          const isNewForToday = highlightIds.has(rule.id);
           item.className = isNewForToday ? 'rule-item is-new' : 'rule-item';
 
           const titleEl = document.createElement('div');
@@ -3343,6 +3787,7 @@
       function startCampaign(startDay) {
         SoundEngine.ensureContext();
         SoundEngine.playBeep();
+        state.mode = 'CAMPAIGN';
         state.day = startDay;
         state.hourlyWage = BASE_WAGE + (startDay - 1) * 1500;
         state.totalEarnings = 0;
@@ -3352,6 +3797,7 @@
 
       function startDayShift(dayNum) {
         const cfg = DAY_CONFIG[dayNum];
+        state.mode = 'CAMPAIGN';
         state.day = dayNum;
         state.dayEarnings = 0;
         state.dayFines = 0;
@@ -3365,6 +3811,44 @@
         state.correctInDay = 0;
         state.wrongInDay = 0;
         state.queue = cfg.customers.slice();
+        state.currentIndex = 0;
+        state.maxTime = cfg.timeLimit;
+        state.logs = [{ text: `${cfg.title} 교대 시작`, time: '00:00', ok: true }];
+
+        setView('PLAYING');
+        startCctvLoop();
+        loadCustomer();
+      }
+
+      function startEndlessMode() {
+        SoundEngine.ensureContext();
+        SoundEngine.playBeep();
+        state.mode = 'ENDLESS';
+        state.endlessStage = 1;
+        state.endlessCleared = 0;
+        state.hourlyWage = BASE_WAGE;
+        state.totalEarnings = 0;
+        state.combo = 0;
+        state.stress = 0;
+        startEndlessStage(1);
+      }
+
+      function startEndlessStage(stageNum) {
+        const cfg = getEndlessStageConfig(stageNum);
+        state.mode = 'ENDLESS';
+        state.endlessStage = stageNum;
+        state.dayEarnings = 0;
+        state.dayFines = 0;
+        state.warnings = 0;
+        state.stress = stageNum === 1 ? 0 : Math.max(0, state.stress - BACCHUS_HEAL);
+        state.items = {
+          bacchus: MAX_ITEM_COUNT,
+          coffee: MAX_ITEM_COUNT
+        };
+        state.coffeeUsedThisCustomer = false;
+        state.correctInDay = 0;
+        state.wrongInDay = 0;
+        state.queue = generateEndlessCustomers(stageNum);
         state.currentIndex = 0;
         state.maxTime = cfg.timeLimit;
         state.logs = [{ text: `${cfg.title} 교대 시작`, time: '00:00', ok: true }];
@@ -3577,6 +4061,9 @@
           state.dayEarnings += turnPay;
           state.totalEarnings += turnPay;
           state.correctInDay += 1;
+          if (state.mode === 'ENDLESS') {
+            state.endlessCleared += 1;
+          }
 
           state.logs.push({
             text: `${customer.name} · ${playerApproved ? '승인' : '거절'} 적중 (+${formatKRW(turnPay)})`,
@@ -3684,18 +4171,30 @@
         stopCctvLoop();
         SoundEngine.playReceiptPrint();
 
-        const cfg = DAY_CONFIG[state.day];
+        const isEndless = state.mode === 'ENDLESS';
+        const cfg = isEndless ? getEndlessStageConfig(state.endlessStage) : DAY_CONFIG[state.day];
         const isFired = Boolean(failReason);
-        const passedTarget = !isFired && state.dayEarnings >= cfg.targetBalance;
+        const passedTarget = isEndless ? !isFired : (!isFired && state.dayEarnings >= cfg.targetBalance);
 
         if (state.totalEarnings > state.saveData.bestEarnings) {
           state.saveData.bestEarnings = state.totalEarnings;
         }
-        if (passedTarget && state.day > state.saveData.highestDayCleared) {
-          state.saveData.highestDayCleared = state.day;
-        }
-        if (passedTarget && state.day === 3) {
-          state.saveData.totalClears += 1;
+        if (isEndless) {
+          if (
+            state.endlessCleared > (state.saveData.bestEndlessCustomers || 0) ||
+            (state.endlessCleared === (state.saveData.bestEndlessCustomers || 0) &&
+              state.endlessStage > (state.saveData.bestEndlessStage || 0))
+          ) {
+            state.saveData.bestEndlessStage = state.endlessStage;
+            state.saveData.bestEndlessCustomers = state.endlessCleared;
+          }
+        } else {
+          if (passedTarget && state.day > state.saveData.highestDayCleared) {
+            state.saveData.highestDayCleared = state.day;
+          }
+          if (passedTarget && state.day === 3) {
+            state.saveData.totalClears += 1;
+          }
         }
         persistSave();
         renderTitleRecords();
@@ -3706,8 +4205,43 @@
         el.sumWrong.textContent = `${state.wrongInDay}건`;
         el.sumWage.textContent = formatKRW(state.hourlyWage);
         el.sumFines.textContent = `-${formatKRW(state.dayFines)}`;
-        el.sumTarget.textContent = formatKRW(cfg.targetBalance);
-        el.sumTotal.textContent = formatKRW(state.dayEarnings);
+        el.sumTarget.textContent = isEndless ? '생존 모드 (무제한)' : formatKRW(cfg.targetBalance);
+        el.sumTotal.textContent = formatKRW(isEndless ? state.totalEarnings : state.dayEarnings);
+
+        if (isEndless) {
+          if (failReason === 'STRESS') {
+            setView('GAME_OVER');
+            el.sumVerdict.className = 'receipt-verdict fail';
+            el.sumVerdict.textContent = '무한 모드 종료 · 스트레스 100% 도달';
+            el.sumComment.textContent = `최종 ${state.endlessStage}단계에서 해고되었습니다. 총 ${state.endlessCleared}명 정확 판정 · 최종 시급 ${formatKRW(state.hourlyWage)}`;
+            el.btnSummaryPrimary.textContent = '무한 모드 다시 도전';
+            el.btnSummaryPrimary.onclick = () => startEndlessMode();
+          } else if (isFired) {
+            setView('GAME_OVER');
+            el.sumVerdict.className = 'receipt-verdict fail';
+            el.sumVerdict.textContent = '무한 모드 종료 · 경고 3회 누적';
+            el.sumComment.textContent = `최종 ${state.endlessStage}단계에서 경고가 누적되었습니다. 총 ${state.endlessCleared}명 정확 판정 · 최종 시급 ${formatKRW(state.hourlyWage)}`;
+            el.btnSummaryPrimary.textContent = '무한 모드 다시 도전';
+            el.btnSummaryPrimary.onclick = () => startEndlessMode();
+          } else {
+            setView('ROUND_SUMMARY');
+            el.sumVerdict.className = 'receipt-verdict pass';
+            el.sumVerdict.textContent = `무한 ${state.endlessStage}단계 통과`;
+            const nextStage = state.endlessStage + 1;
+            let nextDesc = `다음 ${nextStage}단계부터는 응대 제한 시간이 더 짧아집니다.`;
+            if (nextStage === 2) {
+              nextDesc = '다음 2단계는 쿠폰 유효기간 및 바코드 검수가 시작됩니다.';
+            } else if (nextStage === 3) {
+              nextDesc = '다음 3단계는 신분증과 쿠폰을 동시에 확인해야 합니다.';
+            } else if (nextStage === 4) {
+              nextDesc = '다음 4단계부터는 신분증·쿠폰·외상 및 수량 제한까지 3중 복합 검수가 적용됩니다.';
+            }
+            el.sumComment.textContent = `${nextDesc} (경고 초기화 · 회복 아이템 재보급 · 스트레스 -35% 완화)`;
+            el.btnSummaryPrimary.textContent = `무한 ${nextStage}단계 시작`;
+            el.btnSummaryPrimary.onclick = () => startEndlessStage(nextStage);
+          }
+          return;
+        }
 
         if (failReason === 'STRESS') {
           setView('GAME_OVER');
@@ -3751,6 +4285,7 @@
          7. 이벤트 바인딩 및 단축키
       ========================================================= */
       el.btnStartNew.addEventListener('click', () => startCampaign(1));
+      el.btnStartEndless.addEventListener('click', () => startEndlessMode());
       el.btnContinue.addEventListener('click', () => {
         const nextDay = Math.min(3, (state.saveData.highestDayCleared || 0) + 1);
         startCampaign(nextDay);
@@ -3762,6 +4297,8 @@
           bestEarnings: 0,
           highestDayCleared: 0,
           totalClears: 0,
+          bestEndlessStage: 0,
+          bestEndlessCustomers: 0,
           soundEnabled: SoundEngine.enabled,
           theme: state.saveData.theme
         };
