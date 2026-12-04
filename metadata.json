@@ -1,0 +1,6 @@
+{
+  "name": "심야 편의점 진상 손님 판별기",
+  "description": "POS 단말기와 CCTV 관제 UI 스타일로 서류·신분증·쿠폰의 모순을 찾아 승인·거절하는 3일차 심야 편의점 알바 추리 게임",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

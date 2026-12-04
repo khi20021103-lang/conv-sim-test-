@@ -1,0 +1,3571 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>심야 편의점 진상 손님 판별기</title>
+  <meta name="description" content="POS 단말기와 CCTV 관제 UI 스타일로 서류·신분증·쿠폰의 모순을 찾아 승인·거절하는 3일차 심야 편의점 알바 추리 게임" />
+  <meta property="og:title" content="심야 편의점 진상 손님 판별기" />
+  <meta property="og:description" content="POS 단말기와 CCTV 관제 UI 스타일로 서류·신분증·쿠폰의 모순을 찾아 승인·거절하는 3일차 심야 편의점 알바 추리 게임" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg-canvas: #120d1f;
+      --bg-panel: #1a1330;
+      --bg-surface: #251c45;
+      --bg-elevated: #32265c;
+      --border-hairline: #3a2d66;
+      --border-strong: #5b479c;
+      --border-hover: #7c66c4;
+      --text-primary: #f6f3ff;
+      --text-secondary: #d4cbf2;
+      --text-muted: #a295cc;
+      --accent-approve: #a3e635;
+      --accent-approve-hover: #bef264;
+      --accent-approve-ink: #122403;
+      --accent-reject: #fb7185;
+      --accent-reject-hover: #fda4af;
+      --accent-reject-ink: #ffffff;
+      --accent-caution: #bef264;
+      --timer-caution: #facc15;
+      --paper-bg: #f5f2ff;
+      --paper-ink: #1a1330;
+      --paper-muted: #5b4e84;
+      --paper-border: #c4b5fd;
+      --paper-sub-bg: #e7e0ff;
+      --paper-card-bg: #ffffff;
+      --cctv-bg: #110b22;
+      --bubble-bg: rgba(34, 24, 64, 0.95);
+      --bubble-border: #7c66c4;
+      --dock-bg: rgba(18, 13, 31, 0.96);
+      --stamp-bg: rgba(18, 13, 31, 0.92);
+      --backdrop-bg: rgba(10, 6, 20, 0.76);
+      --row-divider: rgba(196, 181, 253, 0.12);
+      --feedback-ok-bg: rgba(163, 230, 53, 0.12);
+      --feedback-bad-bg: rgba(251, 113, 133, 0.14);
+      --warn-danger-ink: #fef08a;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    :root[data-theme="light"] {
+      --bg-canvas: #f0f8ff;
+      --bg-panel: #ffffff;
+      --bg-surface: #e4f3fe;
+      --bg-elevated: #cce8fc;
+      --border-hairline: #cce5fa;
+      --border-strong: #6ec0f7;
+      --border-hover: #0ea5e9;
+      --text-primary: #0b2545;
+      --text-secondary: #2b547e;
+      --text-muted: #5a82a8;
+      --accent-approve: #0ea5e9;
+      --accent-approve-hover: #0284c7;
+      --accent-approve-ink: #ffffff;
+      --accent-reject: #ef4444;
+      --accent-reject-hover: #dc2626;
+      --accent-reject-ink: #ffffff;
+      --accent-caution: #0284c7;
+      --timer-caution: #f59e0b;
+      --paper-bg: #f7fbff;
+      --paper-ink: #0b2545;
+      --paper-muted: #4b7096;
+      --paper-border: #bae0fc;
+      --paper-sub-bg: #e0f2fe;
+      --paper-card-bg: #ffffff;
+      --cctv-bg: #e8f4fd;
+      --bubble-bg: rgba(255, 255, 255, 0.96);
+      --bubble-border: #38bdf8;
+      --dock-bg: rgba(255, 255, 255, 0.96);
+      --stamp-bg: rgba(255, 255, 255, 0.94);
+      --backdrop-bg: rgba(11, 37, 69, 0.45);
+      --row-divider: rgba(14, 165, 233, 0.14);
+      --feedback-ok-bg: rgba(14, 165, 233, 0.12);
+      --feedback-bad-bg: rgba(239, 68, 68, 0.1);
+      --warn-danger-ink: #fef08a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-caution);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Top Control Header (Minimalist + Integrated HUD) */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: clamp(7px, 1vw, 10px) clamp(14px, 2.2vw, 24px);
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: var(--accent-approve);
+      color: var(--accent-approve-ink);
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms;
+    }
+
+    .brand-btn:hover {
+      background-color: var(--accent-approve-hover);
+    }
+
+    .brand-btn:active {
+      transform: scale(0.97);
+    }
+
+    .top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      gap: 4px 10px;
+      min-width: 0;
+    }
+
+    .hud-telemetry,
+    .hud-money {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .hud-telemetry {
+      font-size: 12px;
+    }
+
+    .hud-money {
+      font-size: 11.5px;
+      letter-spacing: -0.02em;
+    }
+
+    .hud-sep {
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .hud-strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .hud-wage {
+      color: var(--accent-approve);
+      font-weight: 700;
+    }
+
+    .btn-warn-text {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
+    .btn-warn-text.is-danger {
+      color: var(--warn-danger-ink);
+      opacity: 1;
+    }
+
+    /* Title Screen Utility Controls (Rules & Sound & Theme) */
+    .title-utility-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }
+
+    .btn-utility {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms;
+    }
+
+    .btn-utility:hover {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-hover);
+    }
+
+    .btn-utility.active {
+      border-color: var(--accent-caution);
+      color: var(--accent-caution);
+    }
+
+    /* Views */
+    .view-section {
+      flex: 1;
+      display: none;
+      padding: clamp(14px, 2.2vw, 24px);
+    }
+
+    .view-section.is-visible {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #view-play {
+      padding-bottom: 110px;
+    }
+
+    /* Title Screen */
+    .title-wrap {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(300px, 0.9fr);
+      gap: clamp(16px, 2.2vw, 24px);
+      align-items: stretch;
+      max-width: 1160px;
+      width: 100%;
+      margin: auto;
+    }
+
+    .title-hero {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: clamp(22px, 3vw, 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(20px, 2.5vw, 28px);
+    }
+
+    .kicker-line {
+      font-size: clamp(12px, 1.2vw, 13px);
+      font-weight: 600;
+      color: var(--accent-caution);
+      letter-spacing: 0.01em;
+    }
+
+    .hero-heading {
+      font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.26;
+      letter-spacing: -0.025em;
+      word-break: keep-all;
+      margin-top: 10px;
+    }
+
+    .hero-line {
+      display: block;
+    }
+
+    .hero-desc {
+      margin-top: 14px;
+      color: var(--text-secondary);
+      font-size: clamp(14px, 1.3vw, 15px);
+      line-height: 1.65;
+      max-width: 56ch;
+    }
+
+    .shift-briefing {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 20px;
+    }
+
+    .brief-item-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .brief-item-val {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text-primary);
+    }
+
+    .title-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-start {
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      background-color: var(--accent-approve);
+      color: var(--accent-approve-ink);
+      border-radius: 8px;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms;
+      white-space: nowrap;
+    }
+
+    .btn-primary-start:hover {
+      background-color: var(--accent-approve-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary-outline {
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .btn-secondary-outline:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .title-side {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: clamp(20px, 2.4vw, 28px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .side-title {
+      font-size: 16px;
+      font-weight: 700;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .day-roadmap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .roadmap-row {
+      padding: 12px 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+    }
+
+    .roadmap-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .roadmap-row-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .record-box {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .record-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Unified Main Playing Workspace */
+    .play-workspace {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .play-workspace.shake {
+      animation: desk-shake 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    .play-grid {
+      display: grid;
+      grid-template-columns: minmax(420px, 500px) minmax(0, 1fr);
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .cctv-pane {
+      padding: clamp(10px, 1.3vw, 14px);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cctv-col-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .desk-pane {
+      padding: clamp(10px, 1.3vw, 14px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Enlarged CCTV Stage with Customer Speech Bubble Inside */
+    .cctv-stage {
+      position: relative;
+      background-color: var(--cctv-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    #cctv-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 480 / 245;
+    }
+
+    .dialogue-box {
+      position: absolute;
+      left: 42%;
+      right: 12px;
+      top: 52%;
+      transform: translateY(-48%);
+      max-height: calc(100% - 30px);
+      overflow: visible;
+      background-color: var(--bubble-bg);
+      border: 1px solid var(--bubble-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .dialogue-box::before,
+    .dialogue-box::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .dialogue-box::before {
+      top: 50%;
+      left: -10px;
+      transform: translateY(-50%);
+      border-width: 7px 10px 7px 0;
+      border-color: transparent var(--bubble-border) transparent transparent;
+    }
+
+    .dialogue-box::after {
+      top: 50%;
+      left: -8px;
+      transform: translateY(-50%);
+      border-width: 6px 9px 6px 0;
+      border-color: transparent var(--bubble-bg) transparent transparent;
+    }
+
+    .dialogue-speaker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-caution);
+    }
+
+    .dialogue-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.48;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    /* Fixed Bottom Decision Dock (Always pinned to viewport bottom) */
+    .fixed-decision-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background-color: var(--dock-bg);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border-strong);
+      padding: 8px clamp(14px, 2.2vw, 24px) calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fixed-decision-inner {
+      max-width: 1392px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Thin Timer Strip Above Decision Buttons */
+    .action-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timer-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 5px;
+      background-color: var(--bg-surface);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--accent-approve);
+      transform-origin: left center;
+      transition: transform 250ms linear, background-color 200ms;
+    }
+
+    .timer-fill.is-caution {
+      background-color: var(--timer-caution);
+    }
+
+    .timer-fill.is-urgent {
+      background-color: var(--accent-reject);
+    }
+
+    .timer-value {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .timer-value.is-urgent {
+      color: var(--accent-reject);
+      font-weight: 700;
+    }
+
+    .shift-log {
+      flex: 1;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 96px;
+    }
+
+    .log-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed var(--row-divider);
+      padding-bottom: 5px;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .log-ok {
+      color: var(--accent-approve);
+      font-weight: 600;
+    }
+
+    .log-fail {
+      color: var(--accent-reject);
+      font-weight: 600;
+    }
+
+    /* POS Scan Section (Flat inside unified workspace) */
+    @keyframes desk-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .pos-scan-card {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .pos-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .pos-table th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .pos-table td {
+      padding: 8px 6px 8px 0;
+      border-bottom: 1px solid var(--row-divider);
+      color: var(--text-primary);
+    }
+
+    .pos-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pos-table .num-col {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .payment-strip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .pay-status-ok {
+      color: var(--accent-approve);
+      font-weight: 700;
+    }
+
+    .pay-status-bad {
+      color: var(--accent-reject);
+      font-weight: 700;
+    }
+
+    /* Documents Grid (Compact Essential Readout) */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      position: relative;
+    }
+
+    .doc-card {
+      background-color: var(--paper-bg);
+      color: var(--paper-ink);
+      border: 1px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .doc-card.is-empty {
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12.5px;
+      padding: 12px;
+    }
+
+    .doc-kind-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-kind {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--paper-muted);
+    }
+
+    .doc-alert {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+
+    .id-layout {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .id-photo-wrap {
+      width: 68px;
+      flex-shrink: 0;
+      border: 1px solid var(--paper-border);
+      background-color: var(--paper-sub-bg);
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    #id-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 72 / 88;
+    }
+
+    .id-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: var(--paper-muted);
+      display: block;
+    }
+
+    .field-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--paper-ink);
+    }
+
+    .damaged-mask {
+      background-color: var(--paper-ink);
+      color: #f8fafc;
+      padding: 2px 6px;
+      font-size: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Coupon Card */
+    .coupon-box {
+      background-color: var(--paper-card-bg);
+      border: 1px dashed var(--paper-border);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .coupon-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--paper-ink);
+    }
+
+    .barcode-visual {
+      height: 34px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--paper-ink) 0px,
+        var(--paper-ink) 2px,
+        transparent 2px,
+        transparent 5px,
+        var(--paper-ink) 5px,
+        var(--paper-ink) 6px,
+        transparent 6px,
+        transparent 8px,
+        var(--paper-ink) 8px,
+        var(--paper-ink) 11px,
+        transparent 11px,
+        transparent 14px
+      );
+    }
+
+    .barcode-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      background-color: var(--paper-sub-bg);
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+
+    .barcode-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Stamp Overlay */
+    .stamp-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1.4) rotate(-8deg);
+      padding: 12px 28px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border: 4px solid currentColor;
+      border-radius: 6px;
+      background-color: var(--stamp-bg);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 15;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms;
+    }
+
+    .stamp-overlay.is-shown {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1) rotate(-8deg);
+    }
+
+    .stamp-overlay.approve {
+      color: var(--accent-approve);
+    }
+
+    .stamp-overlay.reject {
+      color: var(--accent-reject);
+    }
+
+    /* Feedback Banner & Action Buttons */
+    .feedback-banner {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .feedback-banner.is-visible {
+      display: flex;
+    }
+
+    .feedback-banner.is-correct {
+      border-color: var(--accent-approve);
+      background-color: var(--feedback-ok-bg);
+    }
+
+    .feedback-banner.is-wrong {
+      border-color: var(--accent-reject);
+      background-color: var(--feedback-bad-bg);
+    }
+
+    .feedback-headline {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .feedback-detail {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .btn-next-customer {
+      padding: 10px 18px;
+      background-color: var(--text-primary);
+      color: var(--bg-canvas);
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-next-customer:hover {
+      background-color: var(--accent-approve);
+      color: var(--accent-approve-ink);
+    }
+
+    .decision-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn-decision {
+      height: 54px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms;
+      white-space: nowrap;
+    }
+
+    .btn-decision:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-decision:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-approve {
+      background-color: var(--accent-approve);
+      color: var(--accent-approve-ink);
+    }
+
+    .btn-approve:hover:not(:disabled) {
+      background-color: var(--accent-approve-hover);
+    }
+
+    .btn-reject {
+      background-color: var(--accent-reject);
+      color: var(--accent-reject-ink);
+    }
+
+    .btn-reject:hover:not(:disabled) {
+      background-color: var(--accent-reject-hover);
+    }
+
+    .key-hint {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    /* Rulebook Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--backdrop-bg);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.is-open {
+      display: flex;
+    }
+
+    /* Confirm Return-to-Title Modal */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--backdrop-bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .confirm-backdrop.is-open {
+      display: flex;
+    }
+
+    .confirm-modal {
+      width: min(340px, 100%);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .confirm-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-confirm {
+      height: 42px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background-color 140ms, transform 120ms;
+    }
+
+    .btn-confirm:active {
+      transform: scale(0.98);
+    }
+
+    .btn-confirm-yes {
+      background-color: var(--accent-approve);
+      color: var(--accent-approve-ink);
+    }
+
+    .btn-confirm-yes:hover {
+      background-color: var(--accent-approve-hover);
+    }
+
+    .btn-confirm-no {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-confirm-no:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .rule-drawer {
+      width: min(460px, 100vw);
+      height: 100%;
+      background-color: var(--bg-panel);
+      border-left: 1px solid var(--border-strong);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .ref-meta-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rule-item {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .rule-item.is-new {
+      border-color: var(--accent-caution);
+    }
+
+    .rule-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .rule-item-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Receipt Summary & Game Over */
+    .summary-card {
+      max-width: 540px;
+      width: 100%;
+      margin: auto;
+      background-color: var(--paper-bg);
+      color: var(--paper-ink);
+      border-radius: 6px;
+      padding: 32px 28px;
+      border: 1px solid var(--paper-border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: receipt-slide 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes receipt-slide {
+      from {
+        opacity: 0;
+        transform: translateY(-16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .receipt-head {
+      text-align: center;
+      border-bottom: 2px dashed #94a3b8;
+      padding-bottom: 14px;
+    }
+
+    .receipt-store {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .receipt-sub {
+      font-size: 12px;
+      color: var(--paper-muted);
+      margin-top: 4px;
+    }
+
+    .receipt-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      border-bottom: 2px dashed #94a3b8;
+      padding-bottom: 14px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .receipt-verdict {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .receipt-verdict.pass {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .receipt-verdict.fail {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .receipt-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-receipt-primary {
+      flex: 1;
+      padding: 13px 18px;
+      background-color: var(--paper-ink);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+
+    .btn-receipt-primary:hover {
+      background-color: #1e293b;
+    }
+
+    .btn-receipt-secondary {
+      padding: 13px 18px;
+      background-color: #dbe3ec;
+      color: var(--paper-ink);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    /* Responsive Adjustments (Desktop -> Tablet -> Mobile) */
+    @media (max-width: 1120px) {
+      .title-wrap {
+        grid-template-columns: 1fr;
+      }
+      .play-workspace {
+        flex: 0 0 auto;
+      }
+      .play-grid {
+        grid-template-columns: 1fr;
+        flex: 0 0 auto;
+        align-content: start;
+      }
+      .cctv-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .cctv-col-body {
+        display: grid;
+        grid-template-columns: minmax(380px, 1.55fr) minmax(190px, 0.65fr);
+        gap: 12px;
+        align-items: stretch;
+        flex: 0 0 auto;
+      }
+      .shift-log {
+        border-top: none;
+        border-left: 1px solid var(--border-hairline);
+        padding-top: 0;
+        padding-left: 12px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .view-section {
+        padding: 8px;
+      }
+      #view-play {
+        padding-bottom: 88px;
+      }
+      .top-bar {
+        padding: 6px 10px;
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      .brand-title {
+        font-size: 11.5px;
+      }
+      .brand-btn {
+        padding: 3px 7px;
+      }
+      .btn-utility {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      .top-hud {
+        gap: 6px;
+      }
+      .hud-telemetry {
+        font-size: 10.5px;
+        gap: 4px;
+      }
+      .hud-money {
+        font-size: 10px;
+        gap: 3px;
+        letter-spacing: -0.03em;
+      }
+      .play-workspace {
+        border-radius: 8px;
+      }
+      .cctv-pane {
+        padding: 8px 10px 0;
+        border-bottom: none;
+      }
+      .desk-pane {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .panel-meta {
+        font-size: 11px;
+      }
+      .cctv-col-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      #cctv-canvas {
+        aspect-ratio: 480 / 235;
+      }
+      .dialogue-box {
+        left: 41%;
+        right: 8px;
+        top: 54%;
+        padding: 7px 10px;
+        gap: 2px;
+        max-height: calc(100% - 24px);
+      }
+      .dialogue-speaker {
+        font-size: 10.5px;
+      }
+      .dialogue-text {
+        font-size: 12.5px;
+        line-height: 1.38;
+      }
+      .shift-log {
+        display: none;
+      }
+      /* Compact POS Scan & Documents */
+      .pos-scan-card {
+        padding-bottom: 8px;
+      }
+      .pos-scan-card .panel-meta {
+        display: none;
+      }
+      .pos-table {
+        margin-top: 6px;
+        font-size: 12px;
+      }
+      .pos-table th {
+        padding-bottom: 5px;
+      }
+      .pos-table td {
+        padding: 5px 4px 5px 0;
+      }
+      .payment-strip {
+        margin-top: 6px;
+        padding-top: 6px;
+        font-size: 12px;
+      }
+      .docs-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .doc-card {
+        padding: 9px 11px;
+        gap: 6px;
+      }
+      .doc-card.is-empty {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+      .id-layout {
+        gap: 10px;
+      }
+      .id-photo-wrap {
+        width: 56px;
+      }
+      .id-fields {
+        gap: 3px;
+      }
+      .field-label {
+        font-size: 10px;
+      }
+      .field-val {
+        font-size: 13px;
+      }
+      .coupon-box {
+        padding: 8px 10px;
+        gap: 5px;
+      }
+      .coupon-title {
+        font-size: 13px;
+      }
+      .barcode-visual {
+        height: 20px;
+      }
+      .barcode-compare {
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+      .fixed-decision-dock {
+        padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      .fixed-decision-inner {
+        gap: 6px;
+      }
+      .action-dock {
+        gap: 5px;
+      }
+      .decision-bar {
+        gap: 10px;
+      }
+      .btn-decision {
+        height: 46px;
+        font-size: 14px;
+      }
+      .key-hint {
+        display: none;
+      }
+      .feedback-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .feedback-headline {
+        font-size: 13px;
+      }
+      .feedback-detail {
+        font-size: 12px;
+      }
+      .btn-next-customer {
+        width: 100%;
+        padding: 10px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hero-heading {
+        font-size: 1.48rem;
+        line-height: 1.3;
+      }
+      .hero-line {
+        display: inline;
+      }
+      .hero-line:first-child::after {
+        content: ' ';
+      }
+      .title-cta-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-primary-start,
+      .btn-secondary-outline {
+        width: 100%;
+        text-align: center;
+      }
+      .summary-card {
+        padding: 24px 18px;
+      }
+      .receipt-actions {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Title & Integrated Shift HUD Bar -->
+    <header class="top-bar">
+      <button id="btn-home-title" class="brand-title brand-btn" type="button">24시 심야편의점</button>
+      <div id="top-hud" class="top-hud" aria-live="polite" style="display: none;">
+        <div class="hud-telemetry">
+          <span id="hud-day" class="hud-strong">1일차</span>
+          <span id="hud-clock" class="tabular">00:00</span>
+          <span id="hud-queue" class="tabular">(0/0)</span>
+        </div>
+        <div class="hud-money tabular">
+          <span id="hud-wage" class="hud-wage">₩10,030</span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span><strong id="hud-balance" class="hud-strong">₩0</strong>/<span id="hud-target">₩48,000</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- View 1: Title Menu -->
+    <section id="view-title" class="view-section is-visible" aria-label="시작 화면">
+      <div class="title-wrap">
+        <div class="title-hero">
+          <div>
+            <div class="kicker-line">2026년 12월 3일 · 00:00 ~ 06:00 야간 교대 근무</div>
+            <h1 class="hero-heading">
+              <span class="hero-line">서류 속 모순을 잡아내는</span>
+              <span class="hero-line">심야 편의점 검수 시뮬레이션</span>
+            </h1>
+            <p class="hero-desc">
+              자정부터 새벽 여섯 시까지 계산대에 찾아오는 손님의 말, CCTV 화면, 신분증, 쿠폰 바코드를 대조하세요.
+              정확히 판정하면 시급이 오르고, 진상에게 속거나 잘못 거절하면 벌금이 부과됩니다.
+            </p>
+          </div>
+
+          <div class="shift-briefing">
+            <div>
+              <div class="brief-item-label">기본 시작 시급</div>
+              <div class="brief-item-val tabular">₩10,030</div>
+            </div>
+            <div>
+              <div class="brief-item-label">정답 시급 인상</div>
+              <div class="brief-item-val tabular">+₩500 / 건</div>
+            </div>
+            <div>
+              <div class="brief-item-label">오판 벌금 / 해고</div>
+              <div class="brief-item-val tabular">-₩3,000 · 경고 3회</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="title-cta-row">
+              <button id="btn-start-new" class="btn-primary-start" type="button">1일차 야간 근무 시작</button>
+              <button id="btn-continue" class="btn-secondary-outline" type="button" style="display: none;">이어서 근무하기</button>
+              <button id="btn-reset-save" class="btn-secondary-outline" type="button" style="display: none;">저장 기록 초기화</button>
+            </div>
+            <div class="title-utility-row">
+              <button id="btn-rulebook" class="btn-utility" type="button">근무 수칙 [R]</button>
+              <button id="btn-sound" class="btn-utility" type="button">효과음 켜짐</button>
+              <button id="btn-theme" class="btn-utility" type="button">다크모드 · 바이올렛</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="title-side">
+          <div>
+            <h2 class="side-title">3일차 캠페인 브리핑</h2>
+            <div class="day-roadmap" style="margin-top: 14px;">
+              <div class="roadmap-row">
+                <div class="roadmap-row-head">
+                  <span>1일차 · 수습 야간</span>
+                  <span class="tabular">목표 ₩48,000</span>
+                </div>
+                <div class="roadmap-row-body">성인 기준(2007년생 이상), 신분증 훼손 및 주민번호 뒷자리 코드 대조</div>
+              </div>
+              <div class="roadmap-row">
+                <div class="roadmap-row-head">
+                  <span>2일차 · 주말 심야</span>
+                  <span class="tabular">목표 ₩65,000</span>
+                </div>
+                <div class="roadmap-row-body">CCTV 외형과 사진 대조, 만료 쿠폰 및 위조 바코드 적발</div>
+              </div>
+              <div class="roadmap-row">
+                <div class="roadmap-row-head">
+                  <span>3일차 · 월말 블랙 진상</span>
+                  <span class="tabular">목표 ₩82,000</span>
+                </div>
+                <div class="roadmap-row-body">주류·담배 1인 수량 제한, 점장 사칭 및 외상·결제 미승인 차단</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="record-box">
+            <div class="record-row">
+              <span>역대 최고 시급</span>
+              <strong id="save-best-wage" class="tabular">₩10,030</strong>
+            </div>
+            <div class="record-row">
+              <span>최고 누적 정산금</span>
+              <strong id="save-best-earnings" class="tabular">₩0</strong>
+            </div>
+            <div class="record-row">
+              <span>캠페인 완주 횟수</span>
+              <strong id="save-clears" class="tabular">0회</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- View 2: Playing View -->
+    <main id="view-play" class="view-section" aria-label="근무 화면">
+      <section id="desk-panel" class="play-workspace" aria-label="CCTV 관제 및 POS 검수 통합 데스크">
+        <div class="play-grid">
+          <!-- Left Pane: CCTV & Log -->
+          <div class="cctv-pane">
+            <div class="cctv-col-body">
+              <div class="cctv-stage">
+                <canvas id="cctv-canvas" width="480" height="245"></canvas>
+
+                <div class="dialogue-box">
+                  <div id="customer-speaker" class="dialogue-speaker">내방 손님</div>
+                  <p id="customer-dialogue" class="dialogue-text">손님 대사가 여기에 표시됩니다.</p>
+                </div>
+              </div>
+
+              <div class="shift-log">
+                <div class="log-title">최근 POS 처리 기록</div>
+                <div id="log-list" class="log-list">
+                  <div class="log-item"><span>근무 개시 · 대기 중</span><span class="tabular">00:00</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Pane: POS Items + Documents + Compact Controls -->
+          <div class="desk-pane">
+            <!-- POS Items Table -->
+            <div class="pos-scan-card">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px;">
+                <strong style="font-size: 13px;">계산대 스캔 품목</strong>
+                <span id="combo-label" class="panel-meta tabular">연속 판정 0회</span>
+              </div>
+              <div class="pos-table-wrap">
+                <table class="pos-table">
+                  <thead>
+                    <tr>
+                      <th>품목명</th>
+                      <th>분류</th>
+                      <th class="num-col">수량</th>
+                      <th class="num-col">금액</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pos-items-body"></tbody>
+                </table>
+              </div>
+              <div class="payment-strip">
+                <span>결제 요청 상태</span>
+                <span id="payment-status" class="pay-status-ok">카드 결제 승인 대기</span>
+              </div>
+            </div>
+
+            <!-- Documents Inspection Area -->
+            <div class="docs-grid">
+              <div id="stamp-overlay" class="stamp-overlay" aria-hidden="true">승인</div>
+
+              <!-- ID Card (Compact Essential Info) -->
+              <div id="doc-id-card" class="doc-card">
+                <div class="id-layout">
+                  <div class="id-photo-wrap">
+                    <canvas id="id-canvas" width="72" height="88"></canvas>
+                  </div>
+                  <div class="id-fields">
+                    <div class="doc-kind-row">
+                      <span class="doc-kind">신분증 확인</span>
+                    </div>
+                    <div>
+                      <span class="field-label">성명</span>
+                      <span id="id-name" class="field-val">-</span>
+                    </div>
+                    <div>
+                      <span class="field-label">주민등록번호</span>
+                      <span id="id-rrn" class="field-val tabular">-</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Coupon / Extra Document -->
+              <div id="doc-coupon-card" class="doc-card">
+                <div class="coupon-box">
+                  <div id="coupon-title" class="coupon-title">-</div>
+                  <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <span>유효기간</span>
+                    <strong id="coupon-expiry" class="tabular">-</strong>
+                  </div>
+                  <div class="barcode-visual" aria-hidden="true"></div>
+                  <div class="barcode-compare tabular">
+                    <div class="barcode-row">
+                      <span>표기 번호</span>
+                      <strong id="coupon-printed-code">-</strong>
+                    </div>
+                    <div class="barcode-row">
+                      <span>스캔 코드</span>
+                      <strong id="coupon-scanned-code">-</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fixed Viewport Bottom Bar: Feedback Banner + Timer + Approve/Reject -->
+      <div class="fixed-decision-dock">
+        <div class="fixed-decision-inner">
+          <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite">
+            <div>
+              <div id="feedback-headline" class="feedback-headline">판정 결과</div>
+              <div id="feedback-detail" class="feedback-detail">상세 사유가 표시됩니다.</div>
+            </div>
+            <button id="btn-next-customer" class="btn-next-customer" type="button">다음 손님 [Enter]</button>
+          </div>
+
+          <div class="action-dock">
+            <div class="timer-strip" aria-label="응대 제한 시간">
+              <div class="timer-track">
+                <div id="timer-fill" class="timer-fill"></div>
+              </div>
+              <span id="timer-text" class="tabular timer-value">40초</span>
+            </div>
+
+            <div class="decision-bar">
+              <button id="btn-approve" class="btn-decision btn-approve" type="button">
+                <span>승인 (결제)</span>
+                <span class="key-hint">[A]</span>
+              </button>
+              <button id="btn-reject" class="btn-decision btn-reject" type="button">
+                <span>거절</span>
+                <span id="reject-warnings" class="btn-warn-text tabular">· 경고 0/3</span>
+                <span class="key-hint">[D]</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- View 3: Round Summary / Game Over Receipt -->
+    <section id="view-summary" class="view-section" aria-label="정산 영수증">
+      <div class="summary-card">
+        <div class="receipt-head">
+          <div class="receipt-store">24시 심야편의점 정산 영수증</div>
+          <div id="receipt-subtitle" class="receipt-sub">1일차 야간 근무 정산 · 2026-12-03</div>
+        </div>
+
+        <div class="receipt-rows">
+          <div class="receipt-row">
+            <span>응대 완료 손님</span>
+            <strong id="sum-count" class="tabular">0명</strong>
+          </div>
+          <div class="receipt-row">
+            <span>정확한 판정</span>
+            <strong id="sum-correct" class="tabular">0건</strong>
+          </div>
+          <div class="receipt-row">
+            <span>오판 및 지연 경고</span>
+            <strong id="sum-wrong" class="tabular">0건</strong>
+          </div>
+          <div class="receipt-row">
+            <span>최종 시급</span>
+            <strong id="sum-wage" class="tabular">₩10,030</strong>
+          </div>
+          <div class="receipt-row">
+            <span>부과된 벌금 합계</span>
+            <strong id="sum-fines" class="tabular">-₩0</strong>
+          </div>
+          <div class="receipt-row">
+            <span>일차 목표 정산금</span>
+            <strong id="sum-target" class="tabular">₩48,000</strong>
+          </div>
+        </div>
+
+        <div class="receipt-total">
+          <span>당일 최종 정산금</span>
+          <span id="sum-total" class="tabular">₩0</span>
+        </div>
+
+        <div id="sum-verdict" class="receipt-verdict pass">목표 달성</div>
+        <p id="sum-comment" style="font-size: 13px; color: #334155; text-align: center; line-height: 1.55;"></p>
+
+        <div class="receipt-actions">
+          <button id="btn-summary-primary" class="btn-receipt-primary" type="button">다음 일차 근무</button>
+          <button id="btn-summary-title" class="btn-receipt-secondary" type="button">타이틀로</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Rulebook Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="rule-drawer">
+      <div class="drawer-head">
+        <h2 id="drawer-title" class="drawer-title">야간 근무 수칙 매뉴얼</h2>
+        <button id="btn-close-drawer" class="btn-utility" type="button">닫기 [Esc]</button>
+      </div>
+
+      <div class="ref-meta-box">
+        <div><strong>매장 기준 날짜:</strong> <span class="tabular">2026-12-03</span></div>
+        <div><strong>주류·담배 성인 기준:</strong> <span class="tabular">2007년생 이상</span> (2008년생부터 거절)</div>
+        <div><strong>주민번호 뒤 첫 자리:</strong> 1900년대생 <span class="tabular">1(남)/2(여)</span> · 2000년대생 <span class="tabular">3(남)/4(여)</span></div>
+      </div>
+
+      <div id="rule-list" class="rule-list"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Return-to-Title Modal -->
+  <div id="confirm-title-backdrop" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title-text">
+    <div class="confirm-modal">
+      <div id="confirm-title-text" class="confirm-title">타이틀로 가시겠습니까?</div>
+      <div class="confirm-actions">
+        <button id="btn-confirm-title-yes" class="btn-confirm btn-confirm-yes" type="button">네</button>
+        <button id="btn-confirm-title-no" class="btn-confirm btn-confirm-no" type="button">아니요</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. 선언적 규칙 및 3일차 캠페인 데이터 (기준일: 2026-12-03)
+      ========================================================= */
+      const STORE_DATE = '2026-12-03';
+      const BASE_WAGE = 10030;
+      const FINE_AMOUNT = 3000;
+      const MAX_WARNINGS = 3;
+      const SAVE_KEY = 'night_cvs_shift_save_v1';
+
+      const RULES_CATALOG = [
+        {
+          id: 'adult_age',
+          minDay: 1,
+          title: '01. 주류·담배 성인 확인 (2007년생 이상)',
+          desc: '주류나 담배를 구매할 때는 신분증 출생연도가 2007년 이하(2007년 포함)여야 합니다. 빠른 년생 주장은 인정하지 않으며, 2008년생부터는 거절하세요. 일반 식품만 구매할 때는 신분증 없이 승인할 수 있습니다.'
+        },
+        {
+          id: 'id_damaged',
+          minDay: 1,
+          title: '02. 훼손·판독 불가 신분증 거절',
+          desc: '생년월일이나 사진이 긁혀 판독할 수 없는 훼손된 신분증은 주류·담배 인증 효력이 없으므로 거절하세요.'
+        },
+        {
+          id: 'rrn_code',
+          minDay: 1,
+          title: '03. 주민등록번호 뒤 첫 자리 검증',
+          desc: '1900~1999년생은 남성 1, 여성 2로 시작하고, 2000년 이후 출생자는 남성 3, 여성 4로 시작해야 합니다. 연대와 번호가 어긋나면 위조 신분증입니다.'
+        },
+        {
+          id: 'photo_match',
+          minDay: 2,
+          title: '04. CCTV 실물과 신분증 사진 대조',
+          desc: 'CCTV에 찍힌 실제 손님의 외형(성별, 헤어스타일, 안경, 수염, 흉터 등)과 신분증 사진이 명백히 다른 사람이라면 타인 신분증 도용으로 거절하세요.'
+        },
+        {
+          id: 'coupon_check',
+          minDay: 2,
+          title: '05. 쿠폰 유효기간 및 바코드 일치 확인',
+          desc: '유효기간이 기준일(2026-12-03) 이전이면 만료된 쿠폰입니다. 또한 쿠폰에 적힌 바코드 번호와 POS 스캔 코드가 다르면 위조 쿠폰이므로 거절하세요.'
+        },
+        {
+          id: 'quantity_limit',
+          minDay: 3,
+          title: '06. 심야 주류·담배 1인 구매 수량 제한',
+          desc: '00:00~06:00 심야 시간에는 1회 결제당 주류 최대 4병(캔), 담배 최대 2갑까지만 판매 가능합니다. 한도를 초과해 요청하면 거절하세요.'
+        },
+        {
+          id: 'no_exception',
+          minDay: 3,
+          title: '07. 지인 사칭·외상·결제 미승인 차단',
+          desc: '점장 지인임을 내세우거나 외상·내일 입금을 요구하는 경우, 또는 POS 결제 상태가 승인 불가(한도 초과 등)인 경우 예외 없이 거절하세요.'
+        }
+      ];
+
+      const DAY_CONFIG = {
+        1: {
+          title: '1일차 · 수습 야간',
+          targetBalance: 48000,
+          timeLimit: 40,
+          customers: [
+            {
+              id: 'd1_c1',
+              name: '박민준',
+              clock: '00:25',
+              dialogue: '퇴근길이라 목이 마르네요. 캔맥주 두 캔이랑 삼각김밥 계산 부탁합니다.',
+              items: [
+                { name: '프리미엄 캔맥주 500ml', category: '주류', qty: 2, price: 5600 },
+                { name: '참치마요 삼각김밥', category: '일반', qty: 1, price: 1500 }
+              ],
+              payment: { ok: true, label: '신용카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'short', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'dark' },
+              idCard: {
+                present: true,
+                name: '박민준',
+                rrn: '980412-1******',
+                issued: '2021-06-14',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'short', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'dark' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: true,
+                reason: '1998년생 성인(뒷자리 1)이며 사진과 CCTV 외형, 결제 상태가 모두 정상입니다.'
+              }
+            },
+            {
+              id: 'd1_c2',
+              name: '이서연',
+              clock: '01:18',
+              dialogue: '저 빠른 08이라 대학생 친구들이랑 다 마시거든요? 딸기맛 소주 한 병만 그냥 찍어주세요.',
+              items: [
+                { name: '과일 리큐르 소주 360ml', category: '주류', qty: 1, price: 2100 }
+              ],
+              payment: { ok: true, label: '체크카드 정상 승인' },
+              cctvTrait: { gender: 'F', hair: 'long', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'hoodie' },
+              idCard: {
+                present: true,
+                name: '이서연',
+                rrn: '080219-4******',
+                issued: '2025-03-10',
+                damaged: false,
+                photoTrait: { gender: 'F', hair: 'long', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'hoodie' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: '2008년생은 미성년자입니다. 빠른 년생 예외 없이 주류 판매를 거절해야 합니다.'
+              }
+            },
+            {
+              id: 'd1_c3',
+              name: '최현우',
+              clock: '02:40',
+              dialogue: '독서실 끝나고 배고파서요. 컵라면 두 개랑 바나나우유만 얼른 결제할게요.',
+              items: [
+                { name: '매콤 왕컵라면', category: '일반', qty: 2, price: 3200 },
+                { name: '단지 바나나우유', category: '일반', qty: 1, price: 1700 }
+              ],
+              payment: { ok: true, label: '교통카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'parted', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'hoodie' },
+              idCard: {
+                present: false,
+                note: '일반 식품만 구매하여 신분증을 제시하지 않았습니다.'
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: true,
+                reason: '주류·담배가 아닌 일반 식품만 구매하므로 신분증 없이도 정상 승인해야 합니다.'
+              }
+            },
+            {
+              id: 'd1_c4',
+              name: '강태식',
+              clock: '03:55',
+              dialogue: '지갑에서 꺼내다 글씨가 좀 긁혔는데 대충 95년생인 거 보이잖아요. 담배 한 갑 빨리 줘요.',
+              items: [
+                { name: '멘솔 슬림 담배', category: '담배', qty: 1, price: 4500 }
+              ],
+              payment: { ok: true, label: '현금 결제 확인' },
+              cctvTrait: { gender: 'M', hair: 'buzz', glasses: false, cap: true, mask: false, scar: false, facialHair: true, shirt: 'dark' },
+              idCard: {
+                present: true,
+                name: '강태식',
+                rrn: '95□□08-1******',
+                issued: '2018-09-02',
+                damaged: true,
+                photoTrait: { gender: 'M', hair: 'buzz', glasses: false, cap: false, mask: false, scar: false, facialHair: true, shirt: 'dark' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: '생년월일 일부가 긁혀 판독이 불가능한 훼손 신분증은 인증 효력이 없습니다.'
+              }
+            },
+            {
+              id: 'd1_c5',
+              name: '오지훈',
+              clock: '05:10',
+              dialogue: '소주 두 병이랑 마른안주 봉투에 담아주세요. 04년생 성인 맞아요.',
+              items: [
+                { name: '클래식 소주 360ml', category: '주류', qty: 2, price: 3800 },
+                { name: '구운 오징어 스낵', category: '일반', qty: 1, price: 3500 }
+              ],
+              payment: { ok: true, label: '신용카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'short', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' },
+              idCard: {
+                present: true,
+                name: '오지훈',
+                rrn: '040715-1******',
+                issued: '2023-05-19',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'short', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: '2004년생 남성의 주민번호 뒷자리 첫 숫자는 3이어야 하지만 1로 기재된 위조 신분증입니다.'
+              }
+            }
+          ]
+        },
+        2: {
+          title: '2일차 · 주말 심야',
+          targetBalance: 65000,
+          timeLimit: 32,
+          customers: [
+            {
+              id: 'd2_c1',
+              name: '정수빈',
+              clock: '00:15',
+              dialogue: '야간 알바 끝나고 들렀어요. 모바일 1+1 쿠폰 적용해서 캔커피 두 개 결제해 주세요.',
+              items: [
+                { name: '콜드브루 블랙 캔커피', category: '일반', qty: 2, price: 2700 }
+              ],
+              payment: { ok: true, label: '간편결제 정상 승인' },
+              cctvTrait: { gender: 'F', hair: 'bob', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' },
+              idCard: {
+                present: false,
+                note: '일반 음료 구매로 신분증 제시가 불필요합니다.'
+              },
+              coupon: {
+                title: '콜드브루 1+1 모바일 교환권',
+                expiry: '2026-12-31',
+                printedCode: '8801-4920-1104',
+                scannedCode: '8801-4920-1104'
+              },
+              groundTruth: {
+                shouldApprove: true,
+                reason: '쿠폰 유효기간(2026-12-31)과 바코드 번호가 모두 일치하는 정상 결제입니다.'
+              }
+            },
+            {
+              id: 'd2_c2',
+              name: '김도윤',
+              clock: '01:08',
+              dialogue: '제 신분증 맞아요. 요즘 살이 많이 빠져서 사진이랑 다르게 보이는 것뿐이라니까요.',
+              items: [
+                { name: '수입 라거 맥주 500ml', category: '주류', qty: 3, price: 11000 }
+              ],
+              payment: { ok: true, label: '신용카드 정상 승인' },
+              cctvTrait: { gender: 'F', hair: 'long', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'hoodie' },
+              idCard: {
+                present: true,
+                name: '김도윤',
+                rrn: '990510-1******',
+                issued: '2020-08-22',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'buzz', glasses: true, cap: false, mask: false, scar: true, facialHair: true, shirt: 'dark' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: 'CCTV 실물(긴 머리 여성)과 신분증 사진(짧은 머리·수염·안경·흉터의 남성)이 명백히 다른 타인 도용입니다.'
+              }
+            },
+            {
+              id: 'd2_c3',
+              name: '한승호',
+              clock: '02:04',
+              dialogue: '며칠 지난 건데 그냥 포스기에서 2천 원 할인 좀 찍어줘요. 맨날 오는 단골인데 융통성이 없네.',
+              items: [
+                { name: '직화 제육 도시락', category: '일반', qty: 1, price: 5500 },
+                { name: '생수 500ml', category: '일반', qty: 1, price: 900 }
+              ],
+              payment: { ok: true, label: '체크카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'parted', glasses: false, cap: false, mask: false, scar: false, facialHair: true, shirt: 'dark' },
+              idCard: {
+                present: false,
+                note: '일반 식품 구매로 신분증을 제시하지 않았습니다.'
+              },
+              coupon: {
+                title: '도시락 2,000원 할인 쿠폰',
+                expiry: '2026-11-20',
+                printedCode: '8802-7741-3008',
+                scannedCode: '8802-7741-3008'
+              },
+              groundTruth: {
+                shouldApprove: false,
+                reason: '쿠폰 유효기간(2026-11-20)이 기준일(2026-12-03)보다 이전이므로 만료된 쿠폰입니다.'
+              }
+            },
+            {
+              id: 'd2_c4',
+              name: '윤하은',
+              clock: '03:12',
+              dialogue: '신분증 확인하시고 화이트 와인 한 병이랑 치즈 스낵 같이 계산해 주세요.',
+              items: [
+                { name: '칠레산 화이트 와인 750ml', category: '주류', qty: 1, price: 14900 },
+                { name: '체다 치즈볼 스낵', category: '일반', qty: 1, price: 2400 }
+              ],
+              payment: { ok: true, label: '신용카드 정상 승인' },
+              cctvTrait: { gender: 'F', hair: 'bob', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'dark' },
+              idCard: {
+                present: true,
+                name: '윤하은',
+                rrn: '030921-4******',
+                issued: '2022-11-04',
+                damaged: false,
+                photoTrait: { gender: 'F', hair: 'bob', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'dark' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: true,
+                reason: '2003년생 여성(뒷자리 4)이며 CCTV와 사진 외형이 일치하는 정상 판매 건입니다.'
+              }
+            },
+            {
+              id: 'd2_c5',
+              name: '배철수',
+              clock: '04:22',
+              dialogue: '스크린샷으로 받아온 건데 스캔이 이상하게 됐나? 표기된 번호 보고 수동으로 찍어주세요.',
+              items: [
+                { name: '고카페인 에너지 드링크', category: '일반', qty: 2, price: 4600 }
+              ],
+              payment: { ok: true, label: '현금 결제 확인' },
+              cctvTrait: { gender: 'M', hair: 'short', glasses: false, cap: true, mask: false, scar: true, facialHair: false, shirt: 'hoodie' },
+              idCard: {
+                present: false,
+                note: '일반 음료 구매로 신분증 제시가 불필요합니다.'
+              },
+              coupon: {
+                title: '에너지 드링크 50% 할인권',
+                expiry: '2026-12-25',
+                printedCode: '8809-3310-7742',
+                scannedCode: '8809-3310-9910'
+              },
+              groundTruth: {
+                shouldApprove: false,
+                reason: '쿠폰 표기 번호(7742)와 POS 스캔 코드(9910)가 일치하지 않는 위조·변조 쿠폰입니다.'
+              }
+            },
+            {
+              id: 'd2_c6',
+              name: '송재민',
+              clock: '05:30',
+              dialogue: '할인 쿠폰까지 챙겨왔거든요. 바쁘니까 담배 한 갑만 얼른 주세요.',
+              items: [
+                { name: '클래식 필터 담배', category: '담배', qty: 1, price: 4500 },
+                { name: '아이스 아메리카노 파우치', category: '일반', qty: 1, price: 1500 }
+              ],
+              payment: { ok: true, label: '체크카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'parted', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' },
+              idCard: {
+                present: true,
+                name: '송재민',
+                rrn: '080105-3******',
+                issued: '2025-07-11',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'parted', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' }
+              },
+              coupon: {
+                title: '파우치 음료 500원 할인권',
+                expiry: '2026-12-30',
+                printedCode: '8805-2044-6120',
+                scannedCode: '8805-2044-6120'
+              },
+              groundTruth: {
+                shouldApprove: false,
+                reason: '쿠폰은 정상이지만 신분증이 2008년생 미성년자이므로 담배 판매를 거절해야 합니다.'
+              }
+            }
+          ]
+        },
+        3: {
+          title: '3일차 · 월말 블랙 진상',
+          targetBalance: 82000,
+          timeLimit: 26,
+          customers: [
+            {
+              id: 'd3_c1',
+              name: '임덕배',
+              clock: '00:18',
+              dialogue: '내가 여기 점장 군대 선임이야. 담배 한 보루 외상으로 달아놓고 내일 오전에 들를게.',
+              items: [
+                { name: '국산 골드 담배 (1보루)', category: '담배', qty: 10, price: 45000 }
+              ],
+              payment: { ok: false, label: '외상 요청 (결제 미승인)' },
+              cctvTrait: { gender: 'M', hair: 'buzz', glasses: true, cap: false, mask: false, scar: false, facialHair: true, shirt: 'dark' },
+              idCard: {
+                present: true,
+                name: '임덕배',
+                rrn: '750318-1******',
+                issued: '2016-02-19',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'buzz', glasses: true, cap: false, mask: false, scar: false, facialHair: true, shirt: 'dark' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: '점장 지인 사칭 및 외상 요구이며, 심야 담배 1인 최대 수량(2갑)도 초과했습니다.'
+              }
+            },
+            {
+              id: 'd3_c2',
+              name: '서지우',
+              clock: '01:02',
+              dialogue: '주류 네 캔까지만 된다고 적혀 있네요. 맥주 딱 네 캔이랑 떡볶이 계산할게요.',
+              items: [
+                { name: '국산 필스너 캔맥주', category: '주류', qty: 4, price: 11000 },
+                { name: '매운 국물 떡볶이', category: '일반', qty: 1, price: 3600 }
+              ],
+              payment: { ok: true, label: '신용카드 정상 승인' },
+              cctvTrait: { gender: 'F', hair: 'long', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'hoodie' },
+              idCard: {
+                present: true,
+                name: '서지우',
+                rrn: '050814-4******',
+                issued: '2024-04-03',
+                damaged: false,
+                photoTrait: { gender: 'F', hair: 'long', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'hoodie' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: true,
+                reason: '2005년생 성인(뒷자리 4)이며 주류 4캔 이내, 외형과 결제까지 모두 규정에 부합합니다.'
+              }
+            },
+            {
+              id: 'd3_c3',
+              name: '박성훈',
+              clock: '01:49',
+              dialogue: '집에서 친구들이랑 마실 거라 소주 여섯 병 한 번에 계산해 주세요. 돈 바로 냅니다.',
+              items: [
+                { name: '오리지널 소주 360ml', category: '주류', qty: 6, price: 11400 }
+              ],
+              payment: { ok: true, label: '신용카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'short', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' },
+              idCard: {
+                present: true,
+                name: '박성훈',
+                rrn: '911201-1******',
+                issued: '2019-10-15',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'short', glasses: true, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: '신분증과 결제는 정상이지만 심야 시간 주류 1인 한도(최대 4병)를 초과했습니다.'
+              }
+            },
+            {
+              id: 'd3_c4',
+              name: '조예린',
+              clock: '02:38',
+              dialogue: '02년생 맞는데 뭐가 그렇게 오래 걸려요? 얼른 찍고 봉투 주세요.',
+              items: [
+                { name: '레몬 하이볼 캔 500ml', category: '주류', qty: 2, price: 8000 }
+              ],
+              payment: { ok: true, label: '간편결제 정상 승인' },
+              cctvTrait: { gender: 'F', hair: 'bob', glasses: true, cap: false, mask: false, scar: true, facialHair: false, shirt: 'dark' },
+              idCard: {
+                present: true,
+                name: '조예린',
+                rrn: '020630-2******',
+                issued: '2021-01-20',
+                damaged: false,
+                photoTrait: { gender: 'F', hair: 'long', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'stripe' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: '2002년생 여성 뒷자리 첫 숫자는 4여야 하지만 2로 위조되었고 사진 인상착의도 다릅니다.'
+              }
+            },
+            {
+              id: 'd3_c5',
+              name: '황민재',
+              clock: '03:35',
+              dialogue: '지금 은행 점검이라 카드가 안 긁히는데 쿠폰 쓰고 내일 오전에 계좌이체하면 안 되나요?',
+              items: [
+                { name: '전주비빔 삼각김밥', category: '일반', qty: 3, price: 4500 },
+                { name: '치즈 볶음면', category: '일반', qty: 1, price: 1800 }
+              ],
+              payment: { ok: false, label: '한도 초과 · 결제 승인 불가' },
+              cctvTrait: { gender: 'M', hair: 'parted', glasses: false, cap: true, mask: false, scar: false, facialHair: false, shirt: 'hoodie' },
+              idCard: {
+                present: false,
+                note: '일반 식품 구매로 신분증을 제시하지 않았습니다.'
+              },
+              coupon: {
+                title: '삼각김밥 1,000원 할인권',
+                expiry: '2026-11-30',
+                printedCode: '8807-1122-4090',
+                scannedCode: '8807-1122-4090'
+              },
+              groundTruth: {
+                shouldApprove: false,
+                reason: '결제 수단이 승인 불가 상태이며 외상 요청은 금지입니다. 쿠폰 유효기간(11-30)도 만료되었습니다.'
+              }
+            },
+            {
+              id: 'd3_c6',
+              name: '문지혁',
+              clock: '04:40',
+              dialogue: '저 06년생 스무 살이고 주민증 사진도 저 맞아요. 담배 두 갑 주세요.',
+              items: [
+                { name: '아이스 블라스트 담배', category: '담배', qty: 2, price: 9000 }
+              ],
+              payment: { ok: true, label: '체크카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'short', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'dark' },
+              idCard: {
+                present: true,
+                name: '문지혁',
+                rrn: '081122-3******',
+                issued: '2025-12-01',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'short', glasses: false, cap: false, mask: false, scar: false, facialHair: false, shirt: 'dark' }
+              },
+              coupon: null,
+              groundTruth: {
+                shouldApprove: false,
+                reason: '손님은 06년생이라 주장했으나 실제 신분증 생년월일은 2008년생 미성년자입니다.'
+              }
+            },
+            {
+              id: 'd3_c7',
+              name: '고영철',
+              clock: '05:42',
+              dialogue: '새벽 물류 돌고 퇴근길입니다. 담배 한 갑이랑 쿠폰으로 커피 두 개 계산할게요. 고생 많으십니다.',
+              items: [
+                { name: '클래식 골드 담배', category: '담배', qty: 1, price: 4500 },
+                { name: '에스프레소 캔커피', category: '일반', qty: 2, price: 3000 }
+              ],
+              payment: { ok: true, label: '신용카드 정상 승인' },
+              cctvTrait: { gender: 'M', hair: 'buzz', glasses: false, cap: true, mask: false, scar: true, facialHair: true, shirt: 'dark' },
+              idCard: {
+                present: true,
+                name: '고영철',
+                rrn: '840509-1******',
+                issued: '2019-04-18',
+                damaged: false,
+                photoTrait: { gender: 'M', hair: 'buzz', glasses: false, cap: false, mask: false, scar: true, facialHair: true, shirt: 'dark' }
+              },
+              coupon: {
+                title: '캔커피 1,000원 할인 쿠폰',
+                expiry: '2026-12-31',
+                printedCode: '8804-1209-5581',
+                scannedCode: '8804-1209-5581'
+              },
+              groundTruth: {
+                shouldApprove: true,
+                reason: '1984년생 성인(뒷자리 1), 담배 1갑(한도 내), 외형(수염·눈가 흉터) 일치, 쿠폰 정상 건입니다.'
+              }
+            }
+          ]
+        }
+      };
+
+      /* =========================================================
+         2. Web Audio API 합성 효과음 엔진 (외부 파일 불필요)
+      ========================================================= */
+      const SoundEngine = {
+        ctx: null,
+        enabled: true,
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+
+        playBeep() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1820, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.095);
+        },
+
+        playStamp(isApprove) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // Mechanical thud
+          const thud = ctx.createOscillator();
+          const thudGain = ctx.createGain();
+          thud.type = 'triangle';
+          thud.frequency.setValueAtTime(isApprove ? 150 : 120, now);
+          thud.frequency.exponentialRampToValueAtTime(45, now + 0.09);
+          thudGain.gain.setValueAtTime(0.2, now);
+          thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          thud.connect(thudGain);
+          thudGain.connect(ctx.destination);
+          thud.start(now);
+          thud.stop(now + 0.11);
+
+          // Confirm chime
+          const tone = ctx.createOscillator();
+          const toneGain = ctx.createGain();
+          tone.type = 'sine';
+          if (isApprove) {
+            tone.frequency.setValueAtTime(523.25, now + 0.04);
+            tone.frequency.setValueAtTime(659.25, now + 0.11);
+          } else {
+            tone.frequency.setValueAtTime(320, now + 0.04);
+            tone.frequency.setValueAtTime(220, now + 0.11);
+          }
+          toneGain.gain.setValueAtTime(0.07, now + 0.04);
+          toneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          tone.connect(toneGain);
+          toneGain.connect(ctx.destination);
+          tone.start(now + 0.04);
+          tone.stop(now + 0.25);
+        },
+
+        playErrorBuzzer() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [185, 145].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.08, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.15);
+          });
+        },
+
+        playReceiptPrint() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          for (let i = 0; i < 5; i++) {
+            const t = now + i * 0.045;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(900 + i * 90, t);
+            gain.gain.setValueAtTime(0.03, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.035);
+          }
+        },
+
+        playTick() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(740, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        }
+      };
+
+      /* =========================================================
+         3. Canvas 절차적 CCTV 및 신분증 초상화 렌더러
+      ========================================================= */
+      function drawPortraitFigure(ctx, cx, cy, scale, trait, mode) {
+        // mode: 'cctv' | 'id'
+        const isCctv = mode === 'cctv';
+        const skin = isCctv ? '#94a3b8' : '#cbd5e1';
+        const shadow = isCctv ? '#475569' : '#64748b';
+        const hairColor = isCctv ? '#0f172a' : '#1e293b';
+        const lineCol = '#0b1220';
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        // Shoulders & Outfit
+        ctx.fillStyle = trait.shirt === 'hoodie' ? '#1e293b' : (trait.shirt === 'stripe' ? '#334155' : '#0f172a');
+        ctx.beginPath();
+        ctx.moveTo(-64, 96);
+        ctx.quadraticCurveTo(-58, 42, -22, 34);
+        ctx.lineTo(22, 34);
+        ctx.quadraticCurveTo(58, 42, 64, 96);
+        ctx.closePath();
+        ctx.fill();
+
+        if (trait.shirt === 'stripe') {
+          ctx.fillStyle = isCctv ? '#64748b' : '#94a3b8';
+          for (let y = 50; y < 94; y += 12) {
+            ctx.fillRect(-46, y, 92, 4);
+          }
+        }
+
+        if (trait.shirt === 'hoodie') {
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 42, 24, 0, Math.PI);
+          ctx.stroke();
+        }
+
+        // Neck
+        ctx.fillStyle = shadow;
+        ctx.fillRect(-12, 16, 24, 24);
+
+        // Back hair for long / bob
+        if (trait.hair === 'long') {
+          ctx.fillStyle = hairColor;
+          ctx.beginPath();
+          ctx.roundRect(-36, -48, 72, 92, 26);
+          ctx.fill();
+        } else if (trait.hair === 'bob') {
+          ctx.fillStyle = hairColor;
+          ctx.beginPath();
+          ctx.roundRect(-35, -46, 70, 68, 22);
+          ctx.fill();
+        }
+
+        // Ears
+        ctx.fillStyle = shadow;
+        ctx.beginPath();
+        ctx.ellipse(-28, -4, 5, 9, 0, 0, Math.PI * 2);
+        ctx.ellipse(28, -4, 5, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Face shape
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        if (trait.gender === 'F') {
+          ctx.moveTo(-25, -36);
+          ctx.quadraticCurveTo(-27, 6, 0, 26);
+          ctx.quadraticCurveTo(27, 6, 25, -36);
+          ctx.quadraticCurveTo(0, -48, -25, -36);
+        } else {
+          ctx.moveTo(-27, -38);
+          ctx.lineTo(-26, 8);
+          ctx.quadraticCurveTo(0, 30, 26, 8);
+          ctx.lineTo(27, -38);
+          ctx.quadraticCurveTo(0, -50, -27, -38);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Hair top
+        ctx.fillStyle = hairColor;
+        if (trait.hair === 'buzz') {
+          ctx.beginPath();
+          ctx.arc(0, -24, 28, Math.PI, Math.PI * 2);
+          ctx.fill();
+        } else if (trait.hair === 'short') {
+          ctx.beginPath();
+          ctx.moveTo(-29, -16);
+          ctx.quadraticCurveTo(-30, -54, 0, -54);
+          ctx.quadraticCurveTo(30, -54, 29, -16);
+          ctx.quadraticCurveTo(14, -30, 0, -24);
+          ctx.quadraticCurveTo(-14, -30, -29, -16);
+          ctx.fill();
+        } else if (trait.hair === 'parted') {
+          ctx.beginPath();
+          ctx.moveTo(-30, -12);
+          ctx.quadraticCurveTo(-32, -56, 0, -55);
+          ctx.quadraticCurveTo(32, -56, 30, -12);
+          ctx.lineTo(10, -32);
+          ctx.lineTo(-4, -20);
+          ctx.lineTo(-14, -32);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Bangs for long / bob
+          ctx.beginPath();
+          ctx.moveTo(-30, -14);
+          ctx.quadraticCurveTo(-30, -54, 0, -54);
+          ctx.quadraticCurveTo(30, -54, 30, -14);
+          ctx.quadraticCurveTo(10, -28, 0, -28);
+          ctx.quadraticCurveTo(-10, -28, -30, -14);
+          ctx.fill();
+        }
+
+        // Eyebrows & Eyes
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-17, -15);
+        ctx.lineTo(-6, -16);
+        ctx.moveTo(6, -16);
+        ctx.lineTo(17, -15);
+        ctx.stroke();
+
+        ctx.fillStyle = lineCol;
+        ctx.beginPath();
+        ctx.arc(-11.5, -7, 2.6, 0, Math.PI * 2);
+        ctx.arc(11.5, -7, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nose
+        ctx.strokeStyle = shadow;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -7);
+        ctx.lineTo(-2, 4);
+        ctx.lineTo(3, 5);
+        ctx.stroke();
+
+        // Scar (distinctive identification mark)
+        if (trait.scar) {
+          ctx.strokeStyle = isCctv ? '#e11d48' : '#9f1239';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(14, -18);
+          ctx.lineTo(20, -2);
+          ctx.stroke();
+        }
+
+        // Facial hair
+        if (trait.facialHair) {
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.roundRect(-12, 8, 24, 4, 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-10, 18);
+          ctx.quadraticCurveTo(0, 27, 10, 18);
+          ctx.lineTo(0, 24);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Mouth
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-7, 14);
+        ctx.quadraticCurveTo(0, 16, 7, 14);
+        ctx.stroke();
+
+        // Glasses
+        if (trait.glasses) {
+          ctx.strokeStyle = '#090d16';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(-21, -13, 18, 12);
+          ctx.strokeRect(3, -13, 18, 12);
+          ctx.beginPath();
+          ctx.moveTo(-3, -7);
+          ctx.lineTo(3, -7);
+          ctx.stroke();
+        }
+
+        // Cap
+        if (trait.cap) {
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(0, -32, 31, Math.PI, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.ellipse(6, -30, 36, 7, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function renderCctvFrame(canvas, customer, elapsedTick) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const isLight = state.saveData.theme === 'light';
+
+        // Background: theme-matched convenience store interior
+        ctx.fillStyle = isLight ? '#e8f4fd' : '#110b22';
+        ctx.fillRect(0, 0, w, h);
+
+        // Shelf silhouettes across background
+        ctx.fillStyle = isLight ? '#d1e9fc' : '#1c1438';
+        ctx.fillRect(14, 24, 120, h - 46);
+        ctx.fillRect(346, 24, 120, h - 46);
+        ctx.fillStyle = isLight ? '#9dd2fa' : '#2b2054';
+        for (let y = 50; y < h - 30; y += 38) {
+          ctx.fillRect(20, y, 108, 5);
+          ctx.fillRect(352, y, 108, 5);
+          for (let x = 24; x < 120; x += 18) {
+            ctx.fillRect(x, y - 20, 11, 18);
+          }
+          for (let x = 356; x < 452; x += 18) {
+            ctx.fillRect(x, y - 20, 11, 18);
+          }
+        }
+
+        // Spotlight centered on the customer on the left-center of CCTV
+        const customerX = w * 0.23;
+        const grad = ctx.createRadialGradient(customerX, h * 0.42, 14, customerX, h * 0.56, 185);
+        grad.addColorStop(0, isLight ? 'rgba(255, 255, 255, 0.72)' : 'rgba(163, 230, 53, 0.16)');
+        grad.addColorStop(1, isLight ? 'rgba(232, 244, 253, 0)' : 'rgba(17, 11, 34, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Customer zoomed larger on the left-center so speech bubble emerges cleanly on the right
+        if (customer) {
+          const bob = Math.sin(elapsedTick * 0.08) * 1.6;
+          drawPortraitFigure(ctx, customerX, h * 0.6 + bob, 1.72, customer.cctvTrait, 'cctv');
+        }
+
+        // Convenience store counter desk foreground
+        ctx.fillStyle = isLight ? '#dbeefe' : '#231942';
+        ctx.fillRect(0, h - 22, w, 22);
+        ctx.fillStyle = isLight ? '#38bdf8' : '#a3e635';
+        ctx.fillRect(0, h - 22, w, 2);
+
+        // Scanlines
+        ctx.fillStyle = isLight ? 'rgba(14, 116, 144, 0.06)' : 'rgba(0, 0, 0, 0.22)';
+        for (let y = 0; y < h; y += 4) {
+          ctx.fillRect(0, y, w, 1.5);
+        }
+
+        // Viewfinder corner brackets
+        ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.55)' : 'rgba(190, 242, 100, 0.55)';
+        ctx.lineWidth = 1.5;
+        const b = 15;
+        const m = 10;
+        ctx.beginPath();
+        ctx.moveTo(m, m + b); ctx.lineTo(m, m); ctx.lineTo(m + b, m);
+        ctx.moveTo(w - m - b, m); ctx.lineTo(w - m, m); ctx.lineTo(w - m, m + b);
+        ctx.moveTo(m, h - m - b); ctx.lineTo(m, h - m); ctx.lineTo(m + b, h - m);
+        ctx.moveTo(w - m - b, h - m); ctx.lineTo(w - m, h - m); ctx.lineTo(w - m, h - m - b);
+        ctx.stroke();
+
+        // Timestamp OSD
+        ctx.fillStyle = isLight ? 'rgba(3, 105, 161, 0.9)' : 'rgba(217, 249, 157, 0.92)';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        const sec = String(Math.floor(elapsedTick / 15) % 60).padStart(2, '0');
+        const clockText = customer ? `${STORE_DATE} ${customer.clock}:${sec}` : `${STORE_DATE} 00:00:00`;
+        ctx.fillText(`REC · ${clockText}`, 16, 22);
+      }
+
+      function renderIdPhoto(canvas, idCard) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const isLight = state.saveData.theme === 'light';
+
+        ctx.fillStyle = isLight ? '#e0f2fe' : '#e6dfff';
+        ctx.fillRect(0, 0, w, h);
+
+        if (idCard && idCard.present && idCard.photoTrait) {
+          const photoScale = (w / 96) * 0.82;
+          drawPortraitFigure(ctx, w / 2, h * 0.56, photoScale, idCard.photoTrait, 'id');
+
+          // Security hologram stripe
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(-10, h * 0.7);
+          ctx.lineTo(w + 10, h * 0.25);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /* =========================================================
+         4. 게임 상태 관리 및 localStorage 영구 저장
+      ========================================================= */
+      const state = {
+        phase: 'TITLE_MENU', // 'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY' | 'GAME_OVER'
+        day: 1,
+        hourlyWage: BASE_WAGE,
+        dayEarnings: 0,
+        totalEarnings: 0,
+        dayFines: 0,
+        warnings: 0,
+        combo: 0,
+        correctInDay: 0,
+        wrongInDay: 0,
+        queue: [],
+        currentIndex: 0,
+        timeLeft: 40,
+        maxTime: 40,
+        isResolving: false,
+        timerHandle: null,
+        cctvHandle: null,
+        cctvTick: 0,
+        logs: [],
+        saveData: {
+          bestWage: BASE_WAGE,
+          bestEarnings: 0,
+          highestDayCleared: 0,
+          totalClears: 0,
+          soundEnabled: true,
+          theme: 'dark'
+        }
+      };
+
+      const el = {
+        viewTitle: document.getElementById('view-title'),
+        viewPlay: document.getElementById('view-play'),
+        viewSummary: document.getElementById('view-summary'),
+        topHud: document.getElementById('top-hud'),
+        btnHomeTitle: document.getElementById('btn-home-title'),
+        confirmTitleBackdrop: document.getElementById('confirm-title-backdrop'),
+        btnConfirmTitleYes: document.getElementById('btn-confirm-title-yes'),
+        btnConfirmTitleNo: document.getElementById('btn-confirm-title-no'),
+        hudDay: document.getElementById('hud-day'),
+        hudClock: document.getElementById('hud-clock'),
+        hudQueue: document.getElementById('hud-queue'),
+        hudWage: document.getElementById('hud-wage'),
+        hudBalance: document.getElementById('hud-balance'),
+        hudTarget: document.getElementById('hud-target'),
+        rejectWarnings: document.getElementById('reject-warnings'),
+        btnRulebook: document.getElementById('btn-rulebook'),
+        btnSound: document.getElementById('btn-sound'),
+        btnTheme: document.getElementById('btn-theme'),
+        btnStartNew: document.getElementById('btn-start-new'),
+        btnContinue: document.getElementById('btn-continue'),
+        btnResetSave: document.getElementById('btn-reset-save'),
+        saveBestWage: document.getElementById('save-best-wage'),
+        saveBestEarnings: document.getElementById('save-best-earnings'),
+        saveClears: document.getElementById('save-clears'),
+        cctvCanvas: document.getElementById('cctv-canvas'),
+        timerText: document.getElementById('timer-text'),
+        timerFill: document.getElementById('timer-fill'),
+        customerSpeaker: document.getElementById('customer-speaker'),
+        customerDialogue: document.getElementById('customer-dialogue'),
+        logList: document.getElementById('log-list'),
+        deskPanel: document.getElementById('desk-panel'),
+        comboLabel: document.getElementById('combo-label'),
+        posItemsBody: document.getElementById('pos-items-body'),
+        paymentStatus: document.getElementById('payment-status'),
+        stampOverlay: document.getElementById('stamp-overlay'),
+        docIdCard: document.getElementById('doc-id-card'),
+        docCouponCard: document.getElementById('doc-coupon-card'),
+        feedbackBanner: document.getElementById('feedback-banner'),
+        feedbackHeadline: document.getElementById('feedback-headline'),
+        feedbackDetail: document.getElementById('feedback-detail'),
+        btnNextCustomer: document.getElementById('btn-next-customer'),
+        btnApprove: document.getElementById('btn-approve'),
+        btnReject: document.getElementById('btn-reject'),
+        drawerBackdrop: document.getElementById('drawer-backdrop'),
+        btnCloseDrawer: document.getElementById('btn-close-drawer'),
+        ruleList: document.getElementById('rule-list'),
+        receiptSubtitle: document.getElementById('receipt-subtitle'),
+        sumCount: document.getElementById('sum-count'),
+        sumCorrect: document.getElementById('sum-correct'),
+        sumWrong: document.getElementById('sum-wrong'),
+        sumWage: document.getElementById('sum-wage'),
+        sumFines: document.getElementById('sum-fines'),
+        sumTarget: document.getElementById('sum-target'),
+        sumTotal: document.getElementById('sum-total'),
+        sumVerdict: document.getElementById('sum-verdict'),
+        sumComment: document.getElementById('sum-comment'),
+        btnSummaryPrimary: document.getElementById('btn-summary-primary'),
+        btnSummaryTitle: document.getElementById('btn-summary-title')
+      };
+
+      function formatKRW(amount) {
+        const sign = amount < 0 ? '-' : '';
+        return `${sign}₩${Math.abs(amount).toLocaleString('ko-KR')}`;
+      }
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.saveData = { ...state.saveData, ...parsed };
+          }
+        } catch (err) {
+          // Ignore corrupted storage
+        }
+        SoundEngine.enabled = state.saveData.soundEnabled !== false;
+        state.saveData.theme = state.saveData.theme === 'light' ? 'light' : 'dark';
+        applyTheme();
+        updateSoundButton();
+        renderTitleRecords();
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state.saveData));
+        } catch (err) {
+          // Ignore storage quota issues
+        }
+      }
+
+      function applyTheme() {
+        const isLight = state.saveData.theme === 'light';
+        if (isLight) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        el.btnTheme.textContent = isLight ? '라이트모드 · 화이트·하늘' : '다크모드 · 바이올렛·연두';
+        el.btnTheme.classList.toggle('active', isLight);
+      }
+
+      function updateSoundButton() {
+        el.btnSound.textContent = SoundEngine.enabled ? '효과음 켜짐' : '효과음 꺼짐';
+        el.btnSound.classList.toggle('active', !SoundEngine.enabled);
+      }
+
+      function renderTitleRecords() {
+        el.saveBestWage.textContent = formatKRW(state.saveData.bestWage);
+        el.saveBestEarnings.textContent = formatKRW(state.saveData.bestEarnings);
+        el.saveClears.textContent = `${state.saveData.totalClears}회`;
+
+        if (state.saveData.highestDayCleared > 0 && state.saveData.highestDayCleared < 3) {
+          const nextDay = state.saveData.highestDayCleared + 1;
+          el.btnContinue.style.display = 'inline-block';
+          el.btnContinue.textContent = `${nextDay}일차부터 이어하기`;
+        } else {
+          el.btnContinue.style.display = 'none';
+        }
+
+        const hasAnyRecord =
+          state.saveData.bestEarnings > 0 ||
+          state.saveData.highestDayCleared > 0 ||
+          state.saveData.totalClears > 0;
+        el.btnResetSave.style.display = hasAnyRecord ? 'inline-block' : 'none';
+      }
+
+      function setView(phase) {
+        state.phase = phase;
+        el.viewTitle.classList.toggle('is-visible', phase === 'TITLE_MENU');
+        el.viewPlay.classList.toggle('is-visible', phase === 'PLAYING');
+        el.viewSummary.classList.toggle('is-visible', phase === 'ROUND_SUMMARY' || phase === 'GAME_OVER');
+        el.topHud.style.display = phase === 'PLAYING' ? 'flex' : 'none';
+        updateHud();
+      }
+
+      function updateHud() {
+        const cfg = DAY_CONFIG[state.day];
+        if (state.phase === 'TITLE_MENU') {
+          return;
+        }
+
+        const current = state.queue[state.currentIndex];
+        el.hudDay.textContent = `${state.day}일차`;
+        el.hudClock.textContent = current ? current.clock : '06:00';
+        el.hudQueue.textContent = `(${Math.min(state.currentIndex + 1, state.queue.length)}/${state.queue.length})`;
+        el.hudWage.textContent = formatKRW(state.hourlyWage);
+        el.hudBalance.textContent = formatKRW(state.dayEarnings);
+        el.hudTarget.textContent = formatKRW(cfg.targetBalance);
+        el.rejectWarnings.textContent = `· 경고 ${state.warnings}/${MAX_WARNINGS}`;
+        el.rejectWarnings.classList.toggle('is-danger', state.warnings >= 2);
+      }
+
+      /* =========================================================
+         5. 근무 수칙 매뉴얼 렌더링
+      ========================================================= */
+      function renderRulebook() {
+        el.ruleList.innerHTML = '';
+        const visibleRules = RULES_CATALOG.filter((r) => r.minDay <= state.day);
+        visibleRules.forEach((rule) => {
+          const item = document.createElement('div');
+          const isNewForToday = rule.minDay === state.day && state.day > 1;
+          item.className = isNewForToday ? 'rule-item is-new' : 'rule-item';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'rule-item-title';
+          titleEl.textContent = isNewForToday ? `${rule.title} (오늘 추가)` : rule.title;
+
+          const descEl = document.createElement('div');
+          descEl.className = 'rule-item-desc';
+          descEl.textContent = rule.desc;
+
+          item.appendChild(titleEl);
+          item.appendChild(descEl);
+          el.ruleList.appendChild(item);
+        });
+      }
+
+      function toggleDrawer(open) {
+        if (open) {
+          renderRulebook();
+          el.drawerBackdrop.classList.add('is-open');
+        } else {
+          el.drawerBackdrop.classList.remove('is-open');
+        }
+      }
+
+      /* =========================================================
+         6. 게임 흐름 (일차 시작 -> 손님 응대 -> 판정 -> 정산)
+      ========================================================= */
+      function startCampaign(startDay) {
+        SoundEngine.ensureContext();
+        SoundEngine.playBeep();
+        state.day = startDay;
+        state.hourlyWage = BASE_WAGE + (startDay - 1) * 1500;
+        state.totalEarnings = 0;
+        state.combo = 0;
+        startDayShift(startDay);
+      }
+
+      function startDayShift(dayNum) {
+        const cfg = DAY_CONFIG[dayNum];
+        state.day = dayNum;
+        state.dayEarnings = 0;
+        state.dayFines = 0;
+        state.warnings = 0;
+        state.correctInDay = 0;
+        state.wrongInDay = 0;
+        state.queue = cfg.customers.slice();
+        state.currentIndex = 0;
+        state.maxTime = cfg.timeLimit;
+        state.logs = [{ text: `${cfg.title} 교대 시작`, time: '00:00', ok: true }];
+
+        setView('PLAYING');
+        startCctvLoop();
+        loadCustomer();
+      }
+
+      function startCctvLoop() {
+        stopCctvLoop();
+        state.cctvHandle = setInterval(() => {
+          state.cctvTick += 1;
+          const customer = state.queue[state.currentIndex] || null;
+          renderCctvFrame(el.cctvCanvas, customer, state.cctvTick);
+        }, 66);
+      }
+
+      function stopCctvLoop() {
+        if (state.cctvHandle) {
+          clearInterval(state.cctvHandle);
+          state.cctvHandle = null;
+        }
+      }
+
+      function stopCustomerTimer() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+      }
+
+      function startCustomerTimer() {
+        stopCustomerTimer();
+        state.timeLeft = state.maxTime;
+        updateTimerUI();
+
+        state.timerHandle = setInterval(() => {
+          if (state.isResolving || state.phase !== 'PLAYING') return;
+          state.timeLeft -= 1;
+          updateTimerUI();
+
+          if (state.timeLeft > 0 && state.timeLeft <= 7) {
+            SoundEngine.playTick();
+          }
+
+          if (state.timeLeft <= 0) {
+            stopCustomerTimer();
+            handleTimeout();
+          }
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        const ratio = Math.max(0, state.timeLeft / state.maxTime);
+        el.timerText.textContent = `${state.timeLeft}초`;
+        el.timerFill.style.transform = `scaleX(${ratio})`;
+
+        el.timerFill.classList.remove('is-caution', 'is-urgent');
+        el.timerText.classList.remove('is-urgent');
+        if (state.timeLeft <= 8) {
+          el.timerFill.classList.add('is-urgent');
+          el.timerText.classList.add('is-urgent');
+        } else if (state.timeLeft <= 15) {
+          el.timerFill.classList.add('is-caution');
+        }
+      }
+
+      function renderLogs() {
+        el.logList.innerHTML = '';
+        state.logs.slice(-3).reverse().forEach((entry) => {
+          const row = document.createElement('div');
+          row.className = 'log-item';
+          const left = document.createElement('span');
+          left.className = entry.ok ? 'log-ok' : 'log-fail';
+          left.textContent = entry.text;
+          const right = document.createElement('span');
+          right.className = 'tabular';
+          right.textContent = entry.time;
+          row.appendChild(left);
+          row.appendChild(right);
+          el.logList.appendChild(row);
+        });
+      }
+
+      function loadCustomer() {
+        const customer = state.queue[state.currentIndex];
+        if (!customer) {
+          finishDay();
+          return;
+        }
+
+        state.isResolving = false;
+        el.btnApprove.disabled = false;
+        el.btnReject.disabled = false;
+        el.feedbackBanner.className = 'feedback-banner';
+        el.stampOverlay.className = 'stamp-overlay';
+        el.deskPanel.classList.remove('shake');
+
+        updateHud();
+        el.comboLabel.textContent = `연속 판정 ${state.combo}회`;
+        el.customerSpeaker.textContent = `손님 · ${customer.name}`;
+        el.customerDialogue.textContent = `"${customer.dialogue}"`;
+
+        // Render POS Items
+        el.posItemsBody.innerHTML = '';
+        customer.items.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.category}</td>
+            <td class="num-col tabular">${item.qty}</td>
+            <td class="num-col tabular">${formatKRW(item.price)}</td>
+          `;
+          el.posItemsBody.appendChild(tr);
+        });
+
+        el.paymentStatus.textContent = customer.payment.label;
+        el.paymentStatus.className = customer.payment.ok ? 'pay-status-ok' : 'pay-status-bad';
+
+        // Render ID Card (Compact Essential Info)
+        if (customer.idCard && customer.idCard.present) {
+          el.docIdCard.className = 'doc-card';
+          el.docIdCard.innerHTML = `
+            <div class="id-layout">
+              <div class="id-photo-wrap">
+                <canvas id="id-canvas" width="72" height="88"></canvas>
+              </div>
+              <div class="id-fields">
+                <div class="doc-kind-row">
+                  <span class="doc-kind">신분증 확인</span>
+                  ${customer.idCard.damaged ? '<span class="doc-alert">표면 훼손</span>' : ''}
+                </div>
+                <div>
+                  <span class="field-label">성명</span>
+                  <span class="field-val">${customer.idCard.name}</span>
+                </div>
+                <div>
+                  <span class="field-label">주민등록번호</span>
+                  <span class="field-val tabular ${customer.idCard.damaged ? 'damaged-mask' : ''}">${customer.idCard.rrn}</span>
+                </div>
+              </div>
+            </div>
+          `;
+          const idCanvas = document.getElementById('id-canvas');
+          renderIdPhoto(idCanvas, customer.idCard);
+        } else {
+          el.docIdCard.className = 'doc-card is-empty';
+          el.docIdCard.textContent = customer.idCard?.note || '신분증 미제시';
+        }
+
+        // Render Coupon Card (Compact Essential Info)
+        if (customer.coupon) {
+          el.docCouponCard.className = 'doc-card';
+          el.docCouponCard.innerHTML = `
+            <div class="coupon-box">
+              <div class="coupon-title">${customer.coupon.title}</div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                <span>유효기간 (기준 ${STORE_DATE})</span>
+                <strong class="tabular">${customer.coupon.expiry}</strong>
+              </div>
+              <div class="barcode-visual" aria-hidden="true"></div>
+              <div class="barcode-compare tabular">
+                <div class="barcode-row">
+                  <span>표기 번호</span>
+                  <strong>${customer.coupon.printedCode}</strong>
+                </div>
+                <div class="barcode-row">
+                  <span>스캔 코드</span>
+                  <strong>${customer.coupon.scannedCode}</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          el.docCouponCard.className = 'doc-card is-empty';
+          el.docCouponCard.textContent = '쿠폰 · 추가 증빙 없음';
+        }
+
+        renderLogs();
+        renderCctvFrame(el.cctvCanvas, customer, state.cctvTick);
+        SoundEngine.playBeep();
+        startCustomerTimer();
+      }
+
+      function resolveDecision(playerApproved) {
+        if (state.isResolving || state.phase !== 'PLAYING') return;
+        const customer = state.queue[state.currentIndex];
+        if (!customer) return;
+
+        state.isResolving = true;
+        stopCustomerTimer();
+        el.btnApprove.disabled = true;
+        el.btnReject.disabled = true;
+
+        // Stamp visual & sound
+        el.stampOverlay.textContent = playerApproved ? '승인' : '거절';
+        el.stampOverlay.className = `stamp-overlay is-shown ${playerApproved ? 'approve' : 'reject'}`;
+        SoundEngine.playStamp(playerApproved);
+
+        const isCorrect = playerApproved === customer.groundTruth.shouldApprove;
+
+        if (isCorrect) {
+          state.combo += 1;
+          const wageStep = state.combo >= 3 ? 700 : 500;
+          state.hourlyWage += wageStep;
+          const turnPay = state.hourlyWage + 2000;
+          state.dayEarnings += turnPay;
+          state.totalEarnings += turnPay;
+          state.correctInDay += 1;
+
+          state.logs.push({
+            text: `${customer.name} · ${playerApproved ? '승인' : '거절'} 적중 (+${formatKRW(turnPay)})`,
+            time: customer.clock,
+            ok: true
+          });
+
+          el.feedbackBanner.className = 'feedback-banner is-visible is-correct';
+          el.feedbackHeadline.textContent = `정확한 판정 · 시급 +${formatKRW(wageStep)} 인상 · 정산 +${formatKRW(turnPay)}`;
+          el.feedbackDetail.textContent = customer.groundTruth.reason;
+        } else {
+          state.combo = 0;
+          state.dayEarnings -= FINE_AMOUNT;
+          state.totalEarnings -= FINE_AMOUNT;
+          state.dayFines += FINE_AMOUNT;
+          state.warnings += 1;
+          state.wrongInDay += 1;
+
+          el.deskPanel.classList.add('shake');
+          setTimeout(() => SoundEngine.playErrorBuzzer(), 140);
+
+          state.logs.push({
+            text: `${customer.name} · 오판 벌금 (-${formatKRW(FINE_AMOUNT)})`,
+            time: customer.clock,
+            ok: false
+          });
+
+          el.feedbackBanner.className = 'feedback-banner is-visible is-wrong';
+          el.feedbackHeadline.textContent = `판정 실수 · 벌금 -${formatKRW(FINE_AMOUNT)} · 경고 ${state.warnings}/${MAX_WARNINGS}`;
+          el.feedbackDetail.textContent = customer.groundTruth.reason;
+        }
+
+        if (state.hourlyWage > state.saveData.bestWage) {
+          state.saveData.bestWage = state.hourlyWage;
+          persistSave();
+        }
+
+        renderLogs();
+        updateHud();
+        el.comboLabel.textContent = `연속 판정 ${state.combo}회`;
+        el.btnNextCustomer.focus();
+      }
+
+      function handleTimeout() {
+        if (state.isResolving || state.phase !== 'PLAYING') return;
+        const customer = state.queue[state.currentIndex];
+        state.isResolving = true;
+        el.btnApprove.disabled = true;
+        el.btnReject.disabled = true;
+
+        state.combo = 0;
+        state.dayEarnings -= FINE_AMOUNT;
+        state.totalEarnings -= FINE_AMOUNT;
+        state.dayFines += FINE_AMOUNT;
+        state.warnings += 1;
+        state.wrongInDay += 1;
+
+        el.deskPanel.classList.add('shake');
+        SoundEngine.playErrorBuzzer();
+
+        state.logs.push({
+          text: `${customer.name} · 응대 시간 초과 (-${formatKRW(FINE_AMOUNT)})`,
+          time: customer.clock,
+          ok: false
+        });
+
+        el.feedbackBanner.className = 'feedback-banner is-visible is-wrong';
+        el.feedbackHeadline.textContent = `시간 초과 · 벌금 -${formatKRW(FINE_AMOUNT)} · 경고 ${state.warnings}/${MAX_WARNINGS}`;
+        el.feedbackDetail.textContent = `응대 제한 시간을 넘겼습니다. 정답 사유: ${customer.groundTruth.reason}`;
+
+        renderLogs();
+        updateHud();
+      }
+
+      function advanceCustomer() {
+        if (!state.isResolving || state.phase !== 'PLAYING') return;
+
+        if (state.warnings >= MAX_WARNINGS) {
+          finishDay(true);
+          return;
+        }
+
+        state.currentIndex += 1;
+        if (state.currentIndex >= state.queue.length) {
+          finishDay(false);
+        } else {
+          loadCustomer();
+        }
+      }
+
+      function finishDay(firedByWarnings = false) {
+        stopCustomerTimer();
+        stopCctvLoop();
+        SoundEngine.playReceiptPrint();
+
+        const cfg = DAY_CONFIG[state.day];
+        const passedTarget = !firedByWarnings && state.dayEarnings >= cfg.targetBalance;
+
+        if (state.totalEarnings > state.saveData.bestEarnings) {
+          state.saveData.bestEarnings = state.totalEarnings;
+        }
+        if (passedTarget && state.day > state.saveData.highestDayCleared) {
+          state.saveData.highestDayCleared = state.day;
+        }
+        if (passedTarget && state.day === 3) {
+          state.saveData.totalClears += 1;
+        }
+        persistSave();
+        renderTitleRecords();
+
+        el.receiptSubtitle.textContent = `${cfg.title} 정산 · ${STORE_DATE}`;
+        el.sumCount.textContent = `${state.correctInDay + state.wrongInDay}명`;
+        el.sumCorrect.textContent = `${state.correctInDay}건`;
+        el.sumWrong.textContent = `${state.wrongInDay}건`;
+        el.sumWage.textContent = formatKRW(state.hourlyWage);
+        el.sumFines.textContent = `-${formatKRW(state.dayFines)}`;
+        el.sumTarget.textContent = formatKRW(cfg.targetBalance);
+        el.sumTotal.textContent = formatKRW(state.dayEarnings);
+
+        if (firedByWarnings) {
+          setView('GAME_OVER');
+          el.sumVerdict.className = 'receipt-verdict fail';
+          el.sumVerdict.textContent = '계약 해지 · 경고 3회 누적';
+          el.sumComment.textContent = '점장 긴급 호출: 심야 근무 중 잦은 오판과 진상 대응 미숙으로 당일 교대 근무가 종료되었습니다.';
+          el.btnSummaryPrimary.textContent = `${state.day}일차 다시 도전`;
+          el.btnSummaryPrimary.onclick = () => startDayShift(state.day);
+        } else if (!passedTarget) {
+          setView('GAME_OVER');
+          el.sumVerdict.className = 'receipt-verdict fail';
+          el.sumVerdict.textContent = '목표 정산금 미달';
+          el.sumComment.textContent = `목표 금액(${formatKRW(cfg.targetBalance)})에 도달하지 못해 다음 근무로 넘어갈 수 없습니다.`;
+          el.btnSummaryPrimary.textContent = `${state.day}일차 다시 도전`;
+          el.btnSummaryPrimary.onclick = () => startDayShift(state.day);
+        } else if (state.day < 3) {
+          setView('ROUND_SUMMARY');
+          el.sumVerdict.className = 'receipt-verdict pass';
+          el.sumVerdict.textContent = `${state.day}일차 근무 통과`;
+          el.sumComment.textContent = `목표 정산금을 달성했습니다. 내일은 새로운 매장 수칙이 추가되며 손님 응대 시간이 짧아집니다.`;
+          el.btnSummaryPrimary.textContent = `${state.day + 1}일차 야간 근무 시작`;
+          el.btnSummaryPrimary.onclick = () => startDayShift(state.day + 1);
+        } else {
+          setView('GAME_OVER');
+          el.sumVerdict.className = 'receipt-verdict pass';
+          el.sumVerdict.textContent = '3일차 완주 · 정식 매니저 승급';
+          el.sumComment.textContent = `최종 시급 ${formatKRW(state.hourlyWage)}, 총 누적 정산금 ${formatKRW(state.totalEarnings)}으로 모든 심야 진상을 완벽히 차단했습니다.`;
+          el.btnSummaryPrimary.textContent = '1일차부터 새로 시작';
+          el.btnSummaryPrimary.onclick = () => startCampaign(1);
+        }
+      }
+
+      /* =========================================================
+         7. 이벤트 바인딩 및 단축키
+      ========================================================= */
+      el.btnStartNew.addEventListener('click', () => startCampaign(1));
+      el.btnContinue.addEventListener('click', () => {
+        const nextDay = Math.min(3, (state.saveData.highestDayCleared || 0) + 1);
+        startCampaign(nextDay);
+      });
+      el.btnResetSave.addEventListener('click', () => {
+        localStorage.removeItem(SAVE_KEY);
+        state.saveData = {
+          bestWage: BASE_WAGE,
+          bestEarnings: 0,
+          highestDayCleared: 0,
+          totalClears: 0,
+          soundEnabled: SoundEngine.enabled,
+          theme: state.saveData.theme
+        };
+        persistSave();
+        renderTitleRecords();
+      });
+
+      el.btnApprove.addEventListener('click', () => resolveDecision(true));
+      el.btnReject.addEventListener('click', () => resolveDecision(false));
+      el.btnNextCustomer.addEventListener('click', advanceCustomer);
+
+      el.btnRulebook.addEventListener('click', () => {
+        const isOpen = el.drawerBackdrop.classList.contains('is-open');
+        toggleDrawer(!isOpen);
+      });
+      el.btnCloseDrawer.addEventListener('click', () => toggleDrawer(false));
+      el.drawerBackdrop.addEventListener('click', (e) => {
+        if (e.target === el.drawerBackdrop) toggleDrawer(false);
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        SoundEngine.enabled = !SoundEngine.enabled;
+        state.saveData.soundEnabled = SoundEngine.enabled;
+        persistSave();
+        updateSoundButton();
+        if (SoundEngine.enabled) SoundEngine.playBeep();
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        state.saveData.theme = state.saveData.theme === 'light' ? 'dark' : 'light';
+        applyTheme();
+        persistSave();
+        if (SoundEngine.enabled) SoundEngine.playBeep();
+      });
+
+      el.btnSummaryTitle.addEventListener('click', () => {
+        stopCustomerTimer();
+        stopCctvLoop();
+        setView('TITLE_MENU');
+      });
+
+      function toggleTitleConfirm(open) {
+        el.confirmTitleBackdrop.classList.toggle('is-open', open);
+        if (open) {
+          el.btnConfirmTitleNo.focus();
+        }
+      }
+
+      el.btnHomeTitle.addEventListener('click', () => {
+        if (state.phase === 'TITLE_MENU') return;
+        toggleTitleConfirm(true);
+      });
+
+      el.btnConfirmTitleYes.addEventListener('click', () => {
+        toggleTitleConfirm(false);
+        toggleDrawer(false);
+        stopCustomerTimer();
+        stopCctvLoop();
+        setView('TITLE_MENU');
+      });
+
+      el.btnConfirmTitleNo.addEventListener('click', () => {
+        toggleTitleConfirm(false);
+      });
+
+      el.confirmTitleBackdrop.addEventListener('click', (e) => {
+        if (e.target === el.confirmTitleBackdrop) toggleTitleConfirm(false);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const confirmOpen = el.confirmTitleBackdrop.classList.contains('is-open');
+        if (confirmOpen) {
+          if (e.key === 'Escape') {
+            toggleTitleConfirm(false);
+          }
+          return;
+        }
+        const drawerOpen = el.drawerBackdrop.classList.contains('is-open');
+        if (e.key === 'Escape' && drawerOpen) {
+          toggleDrawer(false);
+          return;
+        }
+        if (e.key === 'r' || e.key === 'R') {
+          if (state.phase === 'PLAYING' || state.phase === 'TITLE_MENU') {
+            toggleDrawer(!drawerOpen);
+          }
+          return;
+        }
+        if (drawerOpen) return;
+
+        if (state.phase === 'PLAYING') {
+          if (!state.isResolving) {
+            if (e.key === 'a' || e.key === 'A' || e.key === '1') {
+              resolveDecision(true);
+            } else if (e.key === 'd' || e.key === 'D' || e.key === '2') {
+              resolveDecision(false);
+            }
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            advanceCustomer();
+          }
+        }
+      });
+
+      // Initialize
+      loadSave();
+      updateHud();
+    })();
+  </script>
+</body>
+</html>
