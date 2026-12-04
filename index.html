@@ -269,7 +269,7 @@
     }
 
     #view-play {
-      padding-bottom: 110px;
+      padding-bottom: 146px;
     }
 
     /* Title Screen */
@@ -909,6 +909,131 @@
       justify-content: space-between;
     }
 
+    /* Counter Vital Strip: Stress Gauge & Recovery Items */
+    .counter-vital-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stress-meter {
+      flex: 1 1 200px;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stress-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .stress-label {
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .stress-value {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-approve);
+    }
+
+    .stress-value.is-caution {
+      color: var(--timer-caution);
+    }
+
+    .stress-value.is-danger {
+      color: var(--accent-reject);
+    }
+
+    .stress-track {
+      height: 7px;
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent-approve);
+      transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms;
+    }
+
+    .stress-fill.is-caution {
+      background-color: var(--timer-caution);
+    }
+
+    .stress-fill.is-danger {
+      background-color: var(--accent-reject);
+    }
+
+    .counter-items {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-counter-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 140ms, border-color 140ms, opacity 140ms;
+    }
+
+    .btn-counter-item:hover:not(:disabled) {
+      background-color: var(--bg-elevated);
+      border-color: var(--accent-approve);
+    }
+
+    .btn-counter-item:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .item-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .item-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .item-effect {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-approve);
+    }
+
+    .item-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-left: 5px;
+      border-left: 1px solid var(--border-hairline);
+    }
+
     /* Stamp Overlay */
     .stamp-overlay {
       position: absolute;
@@ -1348,7 +1473,7 @@
         padding: 8px;
       }
       #view-play {
-        padding-bottom: 88px;
+        padding-bottom: 144px;
       }
       .top-bar {
         padding: 6px 10px;
@@ -1479,6 +1604,28 @@
       .barcode-compare {
         padding: 5px 8px;
         font-size: 11px;
+      }
+      .counter-vital-strip {
+        gap: 5px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .stress-meter {
+        flex: 0 0 auto;
+        min-width: 0;
+        gap: 4px;
+      }
+      .stress-head {
+        font-size: 11.5px;
+      }
+      .counter-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .btn-counter-item {
+        padding: 6px 8px;
+        font-size: 11.5px;
+        gap: 4px;
       }
       .fixed-decision-dock {
         padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
@@ -1779,6 +1926,35 @@
           </div>
 
           <div class="action-dock">
+            <!-- Counter Vital Strip: Stress Gauge & Recovery Items -->
+            <div class="counter-vital-strip" aria-label="알바생 피로도 및 카운터 회복 아이템">
+              <div class="stress-meter">
+                <div class="stress-head">
+                  <span class="stress-label">알바생 스트레스</span>
+                  <strong id="stress-value" class="stress-value tabular">0%</strong>
+                </div>
+                <div id="stress-track" class="stress-track" role="progressbar" aria-label="알바생 스트레스 수치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div id="stress-fill" class="stress-fill"></div>
+                </div>
+              </div>
+              <div class="counter-items" role="group" aria-label="카운터 회복 아이템">
+                <button id="btn-item-bacchus" class="btn-counter-item" type="button" title="박카스 마시기 · 스트레스 35% 감소">
+                  <span class="item-name">박카스</span>
+                  <span class="item-meta">
+                    <span class="item-effect">-35%</span>
+                    <span id="bacchus-count" class="item-count tabular">2/2</span>
+                  </span>
+                </button>
+                <button id="btn-item-coffee" class="btn-counter-item" type="button" title="커피 마시기 · 현재 손님 제한 시간 +15초 연장 (손님당 1회)">
+                  <span class="item-name">커피</span>
+                  <span class="item-meta">
+                    <span class="item-effect">+15초</span>
+                    <span id="coffee-count" class="item-count tabular">2/2</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
             <div class="timer-strip" aria-label="응대 제한 시간">
               <div class="timer-track">
                 <div id="timer-fill" class="timer-fill"></div>
@@ -1893,6 +2069,11 @@
       const BASE_WAGE = 10030;
       const FINE_AMOUNT = 3000;
       const MAX_WARNINGS = 3;
+      const STRESS_WRONG = 50;
+      const STRESS_TIMEOUT = 60;
+      const BACCHUS_HEAL = 35;
+      const COFFEE_EXTEND_SEC = 15;
+      const MAX_ITEM_COUNT = 2;
       const SAVE_KEY = 'night_cvs_shift_save_v1';
 
       const RULES_CATALOG = [
@@ -2540,6 +2721,24 @@
           gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.045);
+        },
+
+        playRecover() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [587.33, 880].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.06, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.15);
+          });
         }
       };
 
@@ -2852,6 +3051,12 @@
         totalEarnings: 0,
         dayFines: 0,
         warnings: 0,
+        stress: 0,
+        items: {
+          bacchus: MAX_ITEM_COUNT,
+          coffee: MAX_ITEM_COUNT
+        },
+        coffeeUsedThisCustomer: false,
         combo: 0,
         correctInDay: 0,
         wrongInDay: 0,
@@ -2918,6 +3123,13 @@
         btnNextCustomer: document.getElementById('btn-next-customer'),
         btnApprove: document.getElementById('btn-approve'),
         btnReject: document.getElementById('btn-reject'),
+        stressValue: document.getElementById('stress-value'),
+        stressTrack: document.getElementById('stress-track'),
+        stressFill: document.getElementById('stress-fill'),
+        btnItemBacchus: document.getElementById('btn-item-bacchus'),
+        btnItemCoffee: document.getElementById('btn-item-coffee'),
+        bacchusCount: document.getElementById('bacchus-count'),
+        coffeeCount: document.getElementById('coffee-count'),
         drawerBackdrop: document.getElementById('drawer-backdrop'),
         btnCloseDrawer: document.getElementById('btn-close-drawer'),
         ruleList: document.getElementById('rule-list'),
@@ -3025,6 +3237,70 @@
         el.hudTarget.textContent = formatKRW(cfg.targetBalance);
         el.rejectWarnings.textContent = `· 경고 ${state.warnings}/${MAX_WARNINGS}`;
         el.rejectWarnings.classList.toggle('is-danger', state.warnings >= 2);
+        updateStressAndItemsUI();
+      }
+
+      function updateStressAndItemsUI() {
+        const stress = Math.max(0, Math.min(100, state.stress));
+        el.stressValue.textContent = `${stress}%`;
+        el.stressFill.style.width = `${stress}%`;
+        el.stressTrack.setAttribute('aria-valuenow', String(stress));
+
+        const isCaution = stress >= 50 && stress < 75;
+        const isDanger = stress >= 75;
+        el.stressValue.classList.toggle('is-caution', isCaution);
+        el.stressValue.classList.toggle('is-danger', isDanger);
+        el.stressFill.classList.toggle('is-caution', isCaution);
+        el.stressFill.classList.toggle('is-danger', isDanger);
+
+        el.bacchusCount.textContent = `${state.items.bacchus}/${MAX_ITEM_COUNT}`;
+        el.coffeeCount.textContent = `${state.items.coffee}/${MAX_ITEM_COUNT}`;
+
+        const canUseItems = state.phase === 'PLAYING' && !state.isResolving;
+        el.btnItemBacchus.disabled = !canUseItems || state.items.bacchus <= 0 || stress <= 0 || stress >= 100;
+        el.btnItemCoffee.disabled = !canUseItems || state.items.coffee <= 0 || state.coffeeUsedThisCustomer;
+      }
+
+      function useBacchus() {
+        if (state.phase !== 'PLAYING' || state.isResolving) return;
+        if (state.items.bacchus <= 0 || state.stress <= 0 || state.stress >= 100) return;
+
+        state.items.bacchus -= 1;
+        const prevStress = state.stress;
+        state.stress = Math.max(0, state.stress - BACCHUS_HEAL);
+        const healed = prevStress - state.stress;
+
+        const current = state.queue[state.currentIndex];
+        state.logs.push({
+          text: `박카스 음용 · 스트레스 -${healed}% (${state.stress}%)`,
+          time: current ? current.clock : '00:00',
+          ok: true
+        });
+
+        SoundEngine.playRecover();
+        renderLogs();
+        updateStressAndItemsUI();
+      }
+
+      function useCoffee() {
+        if (state.phase !== 'PLAYING' || state.isResolving) return;
+        if (state.items.coffee <= 0 || state.coffeeUsedThisCustomer) return;
+
+        state.items.coffee -= 1;
+        state.coffeeUsedThisCustomer = true;
+        state.timeLeft += COFFEE_EXTEND_SEC;
+
+        const current = state.queue[state.currentIndex];
+        state.logs.push({
+          text: `커피 음용 · 응대 시간 +${COFFEE_EXTEND_SEC}초`,
+          time: current ? current.clock : '00:00',
+          ok: true
+        });
+
+        SoundEngine.playRecover();
+        updateTimerUI();
+        renderLogs();
+        updateStressAndItemsUI();
       }
 
       /* =========================================================
@@ -3080,6 +3356,12 @@
         state.dayEarnings = 0;
         state.dayFines = 0;
         state.warnings = 0;
+        state.stress = 0;
+        state.items = {
+          bacchus: MAX_ITEM_COUNT,
+          coffee: MAX_ITEM_COUNT
+        };
+        state.coffeeUsedThisCustomer = false;
         state.correctInDay = 0;
         state.wrongInDay = 0;
         state.queue = cfg.customers.slice();
@@ -3137,7 +3419,7 @@
       }
 
       function updateTimerUI() {
-        const ratio = Math.max(0, state.timeLeft / state.maxTime);
+        const ratio = Math.min(1, Math.max(0, state.timeLeft / state.maxTime));
         el.timerText.textContent = `${state.timeLeft}초`;
         el.timerFill.style.transform = `scaleX(${ratio})`;
 
@@ -3176,8 +3458,10 @@
         }
 
         state.isResolving = false;
+        state.coffeeUsedThisCustomer = false;
         el.btnApprove.disabled = false;
         el.btnReject.disabled = false;
+        el.btnNextCustomer.textContent = '다음 손님 [Enter]';
         el.feedbackBanner.className = 'feedback-banner';
         el.stampOverlay.className = 'stamp-overlay';
         el.deskPanel.classList.remove('shake');
@@ -3309,6 +3593,7 @@
           state.totalEarnings -= FINE_AMOUNT;
           state.dayFines += FINE_AMOUNT;
           state.warnings += 1;
+          state.stress = Math.min(100, state.stress + STRESS_WRONG);
           state.wrongInDay += 1;
 
           el.deskPanel.classList.add('shake');
@@ -3321,7 +3606,7 @@
           });
 
           el.feedbackBanner.className = 'feedback-banner is-visible is-wrong';
-          el.feedbackHeadline.textContent = `판정 실수 · 벌금 -${formatKRW(FINE_AMOUNT)} · 경고 ${state.warnings}/${MAX_WARNINGS}`;
+          el.feedbackHeadline.textContent = `판정 실수 · 벌금 -${formatKRW(FINE_AMOUNT)} · 경고 ${state.warnings}/${MAX_WARNINGS} · 스트레스 +${STRESS_WRONG}%`;
           el.feedbackDetail.textContent = customer.groundTruth.reason;
         }
 
@@ -3329,6 +3614,9 @@
           state.saveData.bestWage = state.hourlyWage;
           persistSave();
         }
+
+        el.btnNextCustomer.textContent =
+          state.stress >= 100 || state.warnings >= MAX_WARNINGS ? '결과 확인 [Enter]' : '다음 손님 [Enter]';
 
         renderLogs();
         updateHud();
@@ -3348,6 +3636,7 @@
         state.totalEarnings -= FINE_AMOUNT;
         state.dayFines += FINE_AMOUNT;
         state.warnings += 1;
+        state.stress = Math.min(100, state.stress + STRESS_TIMEOUT);
         state.wrongInDay += 1;
 
         el.deskPanel.classList.add('shake');
@@ -3360,8 +3649,10 @@
         });
 
         el.feedbackBanner.className = 'feedback-banner is-visible is-wrong';
-        el.feedbackHeadline.textContent = `시간 초과 · 벌금 -${formatKRW(FINE_AMOUNT)} · 경고 ${state.warnings}/${MAX_WARNINGS}`;
+        el.feedbackHeadline.textContent = `시간 초과 · 벌금 -${formatKRW(FINE_AMOUNT)} · 경고 ${state.warnings}/${MAX_WARNINGS} · 스트레스 +${STRESS_TIMEOUT}%`;
         el.feedbackDetail.textContent = `응대 제한 시간을 넘겼습니다. 정답 사유: ${customer.groundTruth.reason}`;
+        el.btnNextCustomer.textContent =
+          state.stress >= 100 || state.warnings >= MAX_WARNINGS ? '결과 확인 [Enter]' : '다음 손님 [Enter]';
 
         renderLogs();
         updateHud();
@@ -3370,8 +3661,13 @@
       function advanceCustomer() {
         if (!state.isResolving || state.phase !== 'PLAYING') return;
 
+        if (state.stress >= 100) {
+          finishDay('STRESS');
+          return;
+        }
+
         if (state.warnings >= MAX_WARNINGS) {
-          finishDay(true);
+          finishDay('WARNINGS');
           return;
         }
 
@@ -3383,13 +3679,14 @@
         }
       }
 
-      function finishDay(firedByWarnings = false) {
+      function finishDay(failReason = false) {
         stopCustomerTimer();
         stopCctvLoop();
         SoundEngine.playReceiptPrint();
 
         const cfg = DAY_CONFIG[state.day];
-        const passedTarget = !firedByWarnings && state.dayEarnings >= cfg.targetBalance;
+        const isFired = Boolean(failReason);
+        const passedTarget = !isFired && state.dayEarnings >= cfg.targetBalance;
 
         if (state.totalEarnings > state.saveData.bestEarnings) {
           state.saveData.bestEarnings = state.totalEarnings;
@@ -3412,7 +3709,14 @@
         el.sumTarget.textContent = formatKRW(cfg.targetBalance);
         el.sumTotal.textContent = formatKRW(state.dayEarnings);
 
-        if (firedByWarnings) {
+        if (failReason === 'STRESS') {
+          setView('GAME_OVER');
+          el.sumVerdict.className = 'receipt-verdict fail';
+          el.sumVerdict.textContent = '계약 해지 · 스트레스 100% 한계 도달';
+          el.sumComment.textContent = '극심한 피로와 스트레스 누적으로 야간 근무를 더 이상 지속할 수 없어 당일 해고 처리되었습니다.';
+          el.btnSummaryPrimary.textContent = `${state.day}일차 다시 도전`;
+          el.btnSummaryPrimary.onclick = () => startDayShift(state.day);
+        } else if (isFired) {
           setView('GAME_OVER');
           el.sumVerdict.className = 'receipt-verdict fail';
           el.sumVerdict.textContent = '계약 해지 · 경고 3회 누적';
@@ -3468,6 +3772,8 @@
       el.btnApprove.addEventListener('click', () => resolveDecision(true));
       el.btnReject.addEventListener('click', () => resolveDecision(false));
       el.btnNextCustomer.addEventListener('click', advanceCustomer);
+      el.btnItemBacchus.addEventListener('click', useBacchus);
+      el.btnItemCoffee.addEventListener('click', useCoffee);
 
       el.btnRulebook.addEventListener('click', () => {
         const isOpen = el.drawerBackdrop.classList.contains('is-open');
